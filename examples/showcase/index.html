@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grapheox — M10.5 Dynamic JSON & API Showcase</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef1f7;background:#0b0e15;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1390px;margin:0 auto;padding:50px 32px 100px}.top{display:flex;justify-content:space-between;gap:24px;align-items:start;border-bottom:1px solid #232c39;padding-bottom:29px;margin-bottom:38px}.kicker{color:#89aeff;font-weight:650;letter-spacing:.18em;font-size:11px;text-transform:uppercase}.brand{font-size:48px;margin:10px 0 4px;font-weight:680;letter-spacing:-.065em;line-height:1}.tag{color:#99a5b6;font-size:15px}.pill{border:1px solid #374055;color:#adbcd2;padding:9px 14px;border-radius:999px;font-size:12px}.stats{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap}.stat{background:#171d28;border:1px solid #273245;border-radius:12px;padding:15px 20px;min-width:190px}.stat strong{display:block;color:#f7f9ff;font-size:21px;letter-spacing:-.03em}.stat small{color:#8b97a9;font-size:11px;text-transform:uppercase;letter-spacing:.1em}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}.panel{min-width:0;border:1px solid #293243;background:#141922;border-radius:18px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 10px}.panel h2{font-size:17px;font-weight:640;letter-spacing:-.02em;margin:0 0 4px}.panel p{font-size:12px;color:#8492a8;margin:0}.legend{display:flex;align-items:center;gap:7px;color:#a9b8ce;font-size:12px}.dot{height:8px;width:8px;background:#83a1ff;border-radius:50%;box-shadow:0 0 14px #83a1ff77}.chart{height:290px;margin:8px 12px 14px}.panel.light{background:#fff;border-color:#e3e8f0}.panel.light h2{color:#232d43}.panel.light p{color:#7e8b9e}.panel.light .legend{color:#69788e}.foot{font-size:12px;color:#8594a9;margin-top:24px}.actions{display:flex;gap:8px}.actions button{background:#212a38;color:#e0e8f3;border:1px solid #455168;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}.actions button:hover{border-color:#91aafa}.actions button.active{background:#334968;border-color:#87a2e9;color:white}.panel.wide{grid-column:1/-1}.chart.dense{height:340px}.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}.controls p{color:#97a5b9;font-size:13px;margin:0}@media(max-width:860px){.grid{grid-template-columns:1fr}.top{flex-direction:column}.wrap{padding:28px 16px}.brand{font-size:38px}.chart{height:260px}.panel.wide{grid-column:1}}
+ .livecontrols{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 26px 18px;color:#99b1cd;font-size:12px}.livecontrols button{background:#202d41;color:#d9ebff;border:1px solid #415775;border-radius:8px;padding:7px 12px;cursor:pointer}.livecontrols button:hover{border-color:#8baeff} .m4bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #293243;background:#121825;padding:12px 14px;border-radius:12px;margin:-6px 0 20px}.m4bar p{font-size:12px;color:#a1b4d2;flex:1;margin:0}.m4bar code{color:#aec5f1}.hint{font-size:11px;color:#8190a9;margin:-7px 0 18px}
+</style>
+</head><body><div class="wrap"><div class="top"><div><div class="kicker">BLCKLAB · Advanced visualization engine</div><h1 class="brand">Grapheox<span style="color:#819bf4">.</span></h1><div class="tag">Scientific precision meets elegant visualization.</div></div><div class="pill">M10.5 · Dynamic JSON & API · 0.1.0-alpha.16</div></div>
+<div class="stats"><div class="stat"><strong>38</strong><small>Built-in mark families</small></div><div class="stat"><strong>04</strong><small>Official themes</small></div><div class="stat"><strong>02</strong><small>Rendering backends</small></div></div>
+<div class="controls"><p>Switch the same chart models between SVG and Canvas 2D. Try Auto with 12,000 points. On interactive charts, use the mouse wheel to zoom, drag to pan, and hover for a crosshair.</p><div class="actions"><button data-mode="svg">SVG</button><button data-mode="canvas">Canvas</button><button data-mode="auto" class="active">Auto</button></div></div>
+<div class="m4bar"><p>Interactive science plot · <code>Wheel</code> zoom · <code>Drag</code> pan · <code>+ / -</code> keyboard zoom · <code>Esc</code> reset</p><div class="actions"><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="reset">Reset</button><button id="animate">Animate data</button><button id="exportSvg">Export SVG</button><button id="exportPng">Export PNG</button><button id="exportCsv">Export CSV</button></div></div>
+<div class="hint" id="interactionStatus">Scientific module computes descriptive statistics, Tukey quartiles, histograms and OLS regression. Chart layers are renderer-independent. Export the scientific plot as SVG, PNG or CSV.</div>
+<div class="grid"><section class="panel"><div class="panel-head"><div><h2>Revenue performance</h2><p>Historical monthly performance</p></div><div class="legend"><span class="dot"></span>Revenue</div></div><div class="chart" id="revenue"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Signal telemetry</h2><p>Scientific waveform · millivolts</p></div><div class="legend"><span class="dot" style="background:#46d8d0"></span>Sensor A</div></div><div class="chart" id="scientific"></div></section>
+<section class="panel light"><div class="panel-head"><div><h2>Distribution by segment</h2><p>Quarterly data</p></div><div class="legend"><span class="dot" style="background:#5475e7"></span>Value</div></div><div class="chart" id="bars"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Observations and trends</h2><p>Experimental measurements</p></div><div class="legend"><span class="dot" style="background:#bb9bf4"></span>Observations</div></div><div class="chart" id="points"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>High-density observations</h2><p>12,000 sample points · shared geometry and spatial picking</p></div><div class="legend"><span class="dot" style="background:#4dd4c5"></span>Dense series</div></div><div class="chart dense" id="dense"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Experimental error bars</h2><p>Group means ± standard error · individual measurements</p></div><div class="legend"><span class="dot" style="background:#F0BC6D"></span>Mean ± SEM</div></div><div class="chart" id="errors"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Distribution box plots</h2><p>Type-7 quartiles · observed Tukey whiskers · outliers counted separately</p></div><div class="legend"><span class="dot" style="background:#bb9bf4"></span>Q1 / median / Q3</div></div><div class="chart" id="boxes"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Histogram</h2><p>10 equal-width bins · observed sample frequencies</p></div><div class="legend"><span class="dot" style="background:#83a1ff"></span>Count</div></div><div class="chart" id="hist"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Linear regression</h2><p>OLS fit and individual observations</p></div><div class="legend"><span class="dot" style="background:#46d8d0"></span>Fitted trend</div></div><div class="chart" id="regression"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Category distribution</h2><p>Pie · polar sector geometry · exact slice picking</p></div><div class="legend"><span class="dot" style="background:#83a1ff"></span>Allocation</div></div><div class="chart" id="pie"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Revenue composition</h2><p>Donut · live updates · segment legends</p></div><div class="actions"><button id="donut-change">Update slices</button></div></div><div class="chart" id="donut"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Grouped comparison</h2><p>Three series per category · consistent bar spacing</p></div></div><div class="chart" id="grouped"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Stacked composition</h2><p>Signed stacks · positive and negative totals</p></div></div><div class="chart" id="stacked"></div></section>
+<section class="panel light"><div class="panel-head"><div><h2>100% stacked comparison</h2><p>Normalize each signed direction separately</p></div></div><div class="chart" id="percent"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Horizontal ranking</h2><p>Category Y axis · numeric X axis</p></div></div><div class="chart" id="horizontal"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Diverging sentiment</h2><p>Positive and negative values around zero</p></div></div><div class="chart" id="diverging"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Revenue waterfall</h2><p>Running totals, negative steps, and bridge connectors</p></div><div class="actions"><button id="waterfall-change">Update values</button></div></div><div class="chart" id="waterfall"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Monotone spline</h2><p>Smooth trend · shape-preserving cubic interpolation</p></div><div class="legend"><span class="dot"></span>Spline</div></div><div class="chart" id="spline"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Step-line signals</h2><p>Discrete changes · before, after or middle alignment</p></div><div class="legend"><span class="dot" style="background:#46d8d0"></span>State</div></div><div class="chart" id="step"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Bubble comparison</h2><p>Square-root radius scale · variable-size observation markers</p></div><div class="legend"><span class="dot" style="background:#f0bc6d"></span>Bubble size</div></div><div class="chart" id="bubble"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Signed stacked area</h2><p>Independent positive and negative accumulation · reusable marks</p></div></div><div class="chart" id="stackedarea"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Marker gallery</h2><p>Circle · square · diamond · triangle · cross — shared SVG/Canvas geometry</p></div></div><div class="chart" id="symbols"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Capability radar</h2><p>Two aligned series · categorical spokes · live values</p></div><div class="actions"><button id="radar-change">Update radar</button></div></div><div class="chart" id="radar"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Polar area distribution</h2><p>Sector areas proportional to numeric values</p></div></div><div class="chart" id="polararea"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Radial performance bars</h2><p>Radial length encoding · direct sector picking</p></div></div><div class="chart" id="radialbar"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Directional field</h2><p>Angle-driven radial area · angles in degrees</p></div></div><div class="chart" id="radialarea"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Weekly activity heatmap</h2><p>Day × hour · viridis numeric color mapping · interactive selection</p></div><div class="actions"><button id="heatmap-change">Update values</button></div></div><div class="chart" id="heatmap"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Scientific correlation matrix</h2><p>Pairwise Pearson coefficients · signed diverging scale</p></div></div><div class="chart" id="correlation"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Dense 100 × 100 matrix</h2><p>10,000 cells · one batched scene mark · automatic Canvas selection</p></div></div><div class="chart dense" id="denseheat"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Three dynamic lines</h2><p>Sales, costs and profit · composable line layers · shared axes</p></div><div class="actions"><button id="multiline-change">Update all series</button></div></div><div class="chart dense" id="multiline"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Candlesticks & traded volume</h2><p>OHLC price panel with independently scaled volume · click a candle</p></div><div class="actions"><button id="candles-change">Update close</button></div></div><div class="chart dense" id="candles"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>OHLC price bars</h2><p>Open-left and close-right ticks · correct range encoding</p></div></div><div class="chart" id="ohlc"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Trading volume</h2><p>Positive/negative close directional color · independent scale</p></div></div><div class="chart" id="volumes"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Violin distributions</h2><p>Gaussian KDE · medians · group comparison</p></div><div class="actions"><button id="stats-update">Change measurements</button></div></div><div class="chart" id="violin"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Beeswarm observations</h2><p>Deterministic collision layout · original-row picking</p></div></div><div class="chart" id="beeswarm"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Gaussian density estimate</h2><p>Normalized KDE · robust bandwidth</p></div></div><div class="chart" id="density"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Empirical cumulative distribution</h2><p>True step function · duplicate observations handled</p></div></div><div class="chart" id="ecdf"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Normal Q-Q diagnostic</h2><p>Normal-theory quantiles · sorted observations</p></div></div><div class="chart" id="qq"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Ridgeline density comparison</h2><p>Stacked groupwise density profiles</p></div></div><div class="chart" id="ridgeline"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Hierarchical treemap</h2><p>Area-proportional leaf weights · nested categories</p></div><div class="actions"><button id="tree-update">Update hierarchy</button></div></div><div class="chart" id="treemap"></div></section>
+<section class="panel"><div class="panel-head"><div><h2>Node-link organization tree</h2><p>Rooted hierarchy · directional parent relationships</p></div></div><div class="actions" style="padding:0 22px 8px"><button id="tree-change">Reparent node</button></div><div class="chart" id="tree"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Sankey flow diagram</h2><p>Topological DAG · proportional directed flows · original edge references</p></div></div><div class="actions" style="padding:0 22px 8px"><button id="sankey-change">Update flows</button></div><div class="chart dense" id="sankey"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Project timeline / Gantt</h2><p>Grouped lanes · measured start/end intervals · interactive bars</p></div><div class="actions"><button id="timeline-update">Update schedule</button></div></div><div class="chart dense" id="timeline"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Dynamic JSON chart</h2><p>Nested API fields · type-safe mapping · line → bar → multi-line on one chart instance</p></div><div class="actions"><button id="jsonchart-change">Switch chart type</button></div></div><div class="chart dense" id="jsonchart"></div></section>
+<section class="panel wide"><div class="panel-head"><div><h2>Live telemetry stream <span style="font-size:12px;color:#46d8d0">● LIVE</span></h2><p>Simulated 10 Hz live feed · 30-second event-time window · max 1200 retained points · max 30 draw FPS</p></div><div class="legend"><span class="dot" style="background:#46d8d0"></span>Sensor · continuous</div></div><div class="chart dense" id="live"></div><div class="livecontrols"><button id="livestream-toggle">Pause rendering</button><button id="livestream-reset">Clear samples</button><span id="livestream-status">Starting live feed…</span></div></section></div>
+<div class="foot" id="status">Charts initializing…</div></div>
+<script type="module">
+import {createChart,prepareData} from '../../packages/grapheox/dist/index.js';
+import {describe,boxStatistics,histogram,linearRegression,regressionLine} from '../../packages/grapheox/dist/scientific/index.js';
+import {correlationMatrix} from '../../packages/grapheox/dist/heatmap/index.js';
+const dates=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const candleRows=Array.from({length:40},(_,i)=>{
+  const open=95+Math.sin(i*.38)*9+i*.55;
+  const close=open+Math.cos(i*.81)*4;
+  return {time:`D${String(i+1).padStart(2,'0')}`,open,high:Math.max(open,close)+1.5+Math.sin(i*.9)**2*3,
+    low:Math.min(open,close)-1.2-Math.cos(i*.54)**2*2,close,volume:Math.round(800+Math.abs(Math.sin(i*.7))*2100)};
+});
+const multiRows=Array.from({length:12},(_,i)=>({month:dates[i],sales:30+i*4+Math.sin(i*.7)*6,costs:18+i*2+Math.sin(i*.8+1)*4,profit:12+i*2+Math.cos(i*.4)*3}));
+let multiRevision=0,candleRevision=0;
+const charts=[];
+const chartById=new Map();
+let liveTimer=null,livePaused=false;
+const hierarchyRows=[
+ {id:'Projects',parent:null,value:0},{id:'Core',parent:'Projects',value:0},{id:'Visualizations',parent:'Projects',value:0},
+ {id:'Data engine',parent:'Core',value:28},{id:'Plugin APIs',parent:'Core',value:18},{id:'Scientific',parent:'Visualizations',value:26},
+ {id:'Business',parent:'Visualizations',value:17},{id:'Specialized',parent:'Visualizations',value:11}
+];
+const flowRows=[
+ {source:'Traffic',target:'Organic',value:55},{source:'Traffic',target:'Ads',value:45},
+ {source:'Organic',target:'Signup',value:37},{source:'Organic',target:'Bounce',value:18},
+ {source:'Ads',target:'Signup',value:28},{source:'Ads',target:'Bounce',value:17},
+ {source:'Signup',target:'Checkout',value:42},{source:'Signup',target:'Inactive',value:23},
+ {source:'Checkout',target:'Purchased',value:31},{source:'Checkout',target:'Abandoned',value:11}
+];
+const timelineRows=[
+ {lane:'Core',start:0,end:24,label:'Models'},{lane:'Core',start:26,end:49,label:'Tests'},
+ {lane:'Design',start:8,end:34,label:'Layouts'},{lane:'Design',start:38,end:59,label:'Themes'},
+ {lane:'Integration',start:28,end:58,label:'Adaptors'},{lane:'Integration',start:60,end:84,label:'Review'},
+ {lane:'Release',start:74,end:99,label:'Hardening'}
+];
+let hierarchyRevision=0,timelineRevision=0,flowRevision=0,treeRevision=0;
+const datasets={
+  revenue:dates.map((month,i)=>({month,revenue:[15,22,20,36,42,39,53,49,65,63,78,89][i]})),
+  scientific:Array.from({length:90},(_,i)=>({time:i/5,voltage:9+2.6*Math.sin(i*.22)*Math.cos(i*.04),lower:7.5+2.6*Math.sin(i*.22)*Math.cos(i*.04),upper:10.5+2.6*Math.sin(i*.22)*Math.cos(i*.04)})),
+  bars:[{segment:'Alpha',value:12},{segment:'Beta',value:26},{segment:'Gamma',value:18},{segment:'Delta',value:34},{segment:'Epsilon',value:27},{segment:'Zeta',value:41}],
+  points:Array.from({length:70},(_,i)=>({time:i*.2,signal:1.3+Math.sin(i*.27)*2+Math.cos(i*.57)*.4})),
+  dense:Array.from({length:12000},(_,i)=>({time:i/200,signal:2.7+Math.sin(i*.008)*1.65+Math.sin(i*.072)*.28+Math.cos(i*.31)*.16})),
+  pie:[{name:'Research',value:35},{name:'Engineering',value:29},{name:'Operations',value:20},{name:'Other',value:16}],
+  donut:[{name:'Products',value:48},{name:'Services',value:29},{name:'Licensing',value:15},{name:'Other',value:8}],
+  comparisons:[{region:'North',online:23,inStore:18,returns:-4,net:9},{region:'South',online:31,inStore:20,returns:-7,net:-5},{region:'East',online:18,inStore:26,returns:-5,net:7},{region:'West',online:35,inStore:14,returns:-8,net:-10}],
+  polarValues:[{category:'Speed',value:72},{category:'Quality',value:89},{category:'Security',value:94},{category:'Ergonomics',value:65},{category:'Efficiency',value:82},{category:'Coverage',value:76}],
+  polarDirection:Array.from({length:16},(_,i)=>({angle:i*22.5,value:48+25*Math.cos(i*Math.PI/4)+9*Math.sin(i*.71)})),
+  weeklyHeat:Array.from({length:7*18},(_,i)=>{const day=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][Math.floor(i/18)];const hour=i%18+5;return {day,hour:`${String(hour).padStart(2,'0')}:00`,load:Math.round(20+24*Math.sin(hour*.29+Math.floor(i/18))**2+42*Math.exp(-(((hour-13)/3.4)**2)))};}),
+  denseHeat:Array.from({length:10000},(_,i)=>({x:`${String(i%100).padStart(2,'0')}`,y:`${String(Math.floor(i/100)).padStart(2,'0')}`,value:Math.sin(i%100*.18)*Math.cos(Math.floor(i/100)*.13)+.2*Math.sin(i*.031)})),
+  waterfall:[{stage:'Opening',delta:45,total:false},{stage:'New business',delta:20,total:false},{stage:'Expenses',delta:-12,total:false},{stage:'Current total',delta:0,total:true},{stage:'Renewals',delta:17,total:false},{stage:'Churn',delta:-9,total:false}]
+};
+const repeats=Array.from({length:4},(_,group)=>Array.from({length:30},(_,i)=>
+  6.5+group*1.6+Math.sin(i*.72+group)*.9+Math.cos(i*.35-group)*.46+(group===3&&i===0?3:0)));
+const errorRows=repeats.map((values,i)=>{const stats=describe(values);const sem=stats.standardDeviation/Math.sqrt(stats.count);return {group:['Control','Treatment A','Treatment B','Treatment C'][i],mean:stats.mean,low:stats.mean-sem,high:stats.mean+sem};});
+const boxRows=repeats.map((values,i)=>{const {outliers,...stats}=boxStatistics(values);return {group:errorRows[i].group,...stats,outlierCount:outliers.length};});
+const histogramRows=histogram(repeats.flat(),{bins:10});
+const observed=Array.from({length:38},(_,i)=>({x:i/2,y:1.75+i*.18+Math.sin(i*1.3)*.9}));
+const correlations=Array.from({length:80},(_,i)=>({temperature:20+i*.18,humidity:70-i*.26+Math.sin(i*.3)*3,pressure:1011+Math.sin(i*.17)*5,load:45+i*.42+Math.cos(i*.23)*12,risk:30+Math.sin(i*.31)*7+i*.1}));
+const corrRows=correlationMatrix(correlations,['temperature','humidity','pressure','load','risk']);
+const statGroups=['Control','Treatment A','Treatment B','Treatment C'];
+const statisticalRows=Array.from({length:4*44},(_,i)=>{
+  const group=Math.floor(i/44),j=i%44;
+  const value=group*1.7+Math.sin(j*.51+group)*1.25+Math.cos(j*.23+group*.44)*.63+(group===3&&j%17===0?2.1:0);
+  return {group:statGroups[group],value};
+});
+const fitted=regressionLine(observed);
+const fit=linearRegression(observed);
+function mount(mode){
+  if(liveTimer!==null){clearInterval(liveTimer);liveTimer=null;} livePaused=false;
+  document.getElementById('livestream-toggle').textContent='Pause rendering';
+  for(const chart of charts.splice(0))chart.destroy(); chartById.clear();
+  const make=(id,options)=>{const c=createChart('#'+id,{renderer:mode,...options});charts.push(c);chartById.set(id,c);};
+  make('revenue',{animation:{duration:480,easing:'ease-out-cubic'},interactions:{zoom:true,pan:true,crosshair:true},type:'line',x:'month',y:'revenue',theme:'dark',data:datasets.revenue,ariaLabel:'Monthly revenue trend'});
+  make('scientific',{interactions:{zoom:true,pan:true,crosshair:true},layers:[{id:'signal',type:'line',x:'time',y:'voltage'},{id:'uncertainty',type:'band',x:'time',y0:'lower',y1:'upper'}],axes:{x:{scale:{type:'linear'},title:'Time',unit:'s'},y:{scale:{type:'linear'},title:'Voltage',unit:'mV'}},theme:'scientific',data:datasets.scientific,ariaLabel:'Scientific time series with confidence band'});
+  make('bars',{type:'bar',x:'segment',y:'value',data:datasets.bars,theme:'light',ariaLabel:'Bar chart of quarterly segment totals'});
+  make('points',{interactions:{zoom:true,pan:true,crosshair:true},type:'scatter',x:'time',y:'signal',theme:'dark',data:datasets.points,ariaLabel:'Scatter plot of experimental observations'});
+  make('dense',{type:'scatter',x:'time',y:'signal',theme:'scientific',data:datasets.dense,ariaLabel:'High-density signal data'});
+  make('errors',{layers:[{id:'mean',type:'errorbar',x:'group',y:'mean',low:'low',high:'high',color:'#F0BC6D'}],data:errorRows,theme:'dark',ariaLabel:'Means and standard errors for four experimental groups'});
+  make('boxes',{layers:[{id:'box',type:'boxplot',x:'group',q1:'q1',median:'median',q3:'q3',whiskerLow:'whiskerLow',whiskerHigh:'whiskerHigh',color:'#bb9bf4'}],data:boxRows,theme:'scientific',ariaLabel:'Box plots for four experimental groups'});
+  make('hist',{type:'bar',x:'x',y:'count',theme:'dark',data:histogramRows,ariaLabel:'Histogram of pooled experimental measurements'});
+  make('regression',{layers:[{id:'observed',type:'scatter',dataId:'measurements',x:'x',y:'y',color:'#83a1ff'},{id:'fitted',type:'line',dataId:'fit',x:'x',y:'y',color:'#46d8d0'}],theme:'scientific',data:{measurements:observed,fit:fitted},ariaLabel:'Linear regression of sampled measurements'});
+  make('pie',{type:'pie',data:datasets.pie,theme:'dark',animation:{duration:450},ariaLabel:'Allocation across four categories'});
+  make('donut',{type:'donut',data:datasets.donut,theme:'scientific',animation:{duration:420},ariaLabel:'Revenue composition across four categories'});
+  make('grouped',{type:'grouped-bar',x:'region',series:['online','inStore','returns'],data:datasets.comparisons,theme:'dark',ariaLabel:'Grouped regional sales'});
+  make('stacked',{type:'stacked-bar',x:'region',series:['online','inStore','returns'],data:datasets.comparisons,theme:'scientific',ariaLabel:'Positive and negative stacked regional sales'});
+  make('percent',{type:'stacked-100-bar',x:'region',series:['online','inStore','returns'],data:datasets.comparisons,theme:'light',ariaLabel:'One hundred percent regional revenue composition'});
+  make('horizontal',{type:'horizontal-bar',x:'region',y:'online',data:datasets.comparisons,theme:'dark',ariaLabel:'Horizontal regional sales ranking'});
+  make('diverging',{type:'diverging-bar',x:'region',y:'net',data:datasets.comparisons,theme:'scientific',ariaLabel:'Diverging regional return values'});
+  make('waterfall',{type:'waterfall',x:'stage',y:'delta',total:'total',data:datasets.waterfall,theme:'dark',ariaLabel:'Revenue waterfall with cumulative totals'});
+  make('spline',{type:'spline',x:'hour',y:'value',data:[{hour:0,value:5},{hour:1,value:11},{hour:2,value:8},{hour:3,value:17},{hour:4,value:15},{hour:5,value:22},{hour:6,value:20},{hour:7,value:28},{hour:8,value:25}],theme:'dark',interactions:{zoom:true,pan:true,crosshair:true},ariaLabel:'Shape-preserving smooth series'});
+  make('step',{type:'step-line',x:'hour',y:'value',stepPosition:'middle',data:[{hour:0,value:4},{hour:1,value:8},{hour:2,value:6},{hour:3,value:13},{hour:4,value:10},{hour:5,value:16},{hour:6,value:12}],theme:'scientific',ariaLabel:'Discrete signal changes'});
+  make('bubble',{type:'bubble',x:'growth',y:'score',size:'population',minRadius:4,maxRadius:23,symbol:'circle',data:[{growth:1,score:2,population:6},{growth:2,score:5,population:23},{growth:3,score:4,population:12},{growth:4,score:7,population:48},{growth:5,score:6,population:24},{growth:6,score:9,population:72},{growth:7,score:7,population:32},{growth:8,score:10,population:90}],theme:'dark',ariaLabel:'Variable area bubble markers'});
+  make('stackedarea',{type:'stacked-area',x:'week',series:['online','store','returns'],data:[{week:'W1',online:21,store:12,returns:-5},{week:'W2',online:25,store:14,returns:-9},{week:'W3',online:18,store:17,returns:-6},{week:'W4',online:30,store:14,returns:-8},{week:'W5',online:36,store:19,returns:-5},{week:'W6',online:29,store:17,returns:-7}],theme:'scientific',ariaLabel:'Signed stacked area with independent positive and negative cumulative totals'});
+  make('symbols',{theme:'dark',layers:['circle','square','diamond','triangle','cross'].map((symbol,i)=>({id:`symbol-${symbol}`,label:symbol,type:'scatter',dataId:symbol,x:'x',y:'y',symbol,radius:7,color:['#83a1ff','#46d8d0','#f0bc6d','#bb9bf4','#f38ea4'][i]})),data:Object.fromEntries(['circle','square','diamond','triangle','cross'].map((symbol,i)=>[symbol,Array.from({length:8},(_,j)=>({x:j+.5,y:i*2+Math.sin(j*.6)*.7+2}))])),ariaLabel:'Five distinct marker shapes'});
+  make('radar',{layers:[{id:'engine',type:'radar',dataId:'engine',label:'Engine',category:'category',value:'value',maxValue:100,color:'#83a1ff'},
+    {id:'reference',type:'radar',dataId:'reference',label:'Baseline',category:'category',value:'value',maxValue:100,color:'#46d8d0'}],
+    data:{engine:datasets.polarValues,reference:datasets.polarValues.map((r,i)=>({...r,value:Math.max(20,r.value-12+(i%2)*9)}))},
+    theme:'scientific',animation:{duration:450},ariaLabel:'Six-dimension comparative capability radar'});
+  make('polararea',{type:'polar-area',category:'category',value:'value',data:datasets.polarValues,theme:'dark',ariaLabel:'Polar area whose annular sectors encode values by area'});
+  make('radialbar',{type:'radial-bar',category:'category',value:'value',data:datasets.polarValues,innerRadius:.24,theme:'scientific',ariaLabel:'Radial bars representing proportional magnitude by length'});
+  make('radialarea',{type:'radial-area',angle:'angle',value:'value',maxValue:90,data:datasets.polarDirection,theme:'dark',ariaLabel:'Directional measurements as a continuous radial area'});
+  make('heatmap',{type:'heatmap',x:'hour',y:'day',value:'load',data:datasets.weeklyHeat,theme:'dark',cellGap:2,colors:{palette:'viridis',domain:[0,100]},animation:{duration:320},ariaLabel:'Weekday and hourly activity heatmap'});
+  make('correlation',{type:'matrix',data:corrRows,x:'x',y:'y',value:'value',cellGap:2,
+    colors:{palette:'diverging',domain:[-1,1],center:0},theme:'scientific',ariaLabel:'Pairwise Pearson coefficient matrix'});
+  make('denseheat',{type:'heatmap',data:datasets.denseHeat,x:'x',y:'y',value:'value',showColorLegend:true,
+    colors:{palette:'magma',domain:[-1.2,1.2]},theme:'dark',ariaLabel:'Ten-thousand-cell high-density heatmap'});
+  make('multiline',{data:multiRows,layers:[
+    {id:'sales',type:'line',x:'month',y:'sales',label:'Sales',color:'#83A1FF'},
+    {id:'costs',type:'line',x:'month',y:'costs',label:'Costs',color:'#F0BC6D'},
+    {id:'profit',type:'line',x:'month',y:'profit',label:'Profit',color:'#46D8D0'}],theme:'dark',
+    ariaLabel:'Three independently styled and dynamically updatable line series'});
+  make('candles',{data:candleRows,layers:[
+    {id:'price',type:'candlestick',x:'time',open:'open',high:'high',low:'low',close:'close',label:'Price'},
+    {id:'vol',type:'volume',x:'time',volume:'volume',open:'open',close:'close',label:'Volume'}],
+    theme:'scientific',ariaLabel:'Candlesticks with independent volume scale'});
+  make('ohlc',{type:'ohlc',x:'time',data:candleRows,theme:'dark',ariaLabel:'OHLC bars'});
+  make('volumes',{type:'volume',x:'time',volume:'volume',open:'open',close:'close',data:candleRows,theme:'scientific',ariaLabel:'Trading volume'});
+  make('violin',{type:'violin',x:'group',y:'value',data:statisticalRows,theme:'scientific',animation:{duration:340},ariaLabel:'Violin distributions of four experimental groups'});
+  make('beeswarm',{type:'beeswarm',x:'group',y:'value',radius:2.6,data:statisticalRows,theme:'dark',ariaLabel:'Individual observations with deterministic jitter'});
+  make('density',{type:'density',value:'value',data:statisticalRows,theme:'scientific',ariaLabel:'Estimated probability density across all observations'});
+  make('ecdf',{type:'ecdf',value:'value',data:statisticalRows,theme:'dark',ariaLabel:'Empirical cumulative probability distribution'});
+  make('qq',{type:'qq',value:'value',data:statisticalRows,theme:'scientific',ariaLabel:'Normal QQ plot of observations'});
+  make('ridgeline',{type:'ridgeline',group:'group',value:'value',data:statisticalRows,theme:'dark',ariaLabel:'Ridgeline probability densities by experimental group'});
+  make('treemap',{type:'treemap',data:hierarchyRows,theme:'dark',ariaLabel:'Hierarchical workload treemap'});
+  make('tree',{type:'tree',data:hierarchyRows,theme:'scientific',ariaLabel:'Hierarchy node-link tree'});
+  make('sankey',{type:'sankey',data:flowRows,theme:'dark',ariaLabel:'Conversion and traffic Sankey flow'});
+  make('timeline',{type:'timeline',data:timelineRows,theme:'scientific',ariaLabel:'Project schedule timeline'});
+  const apiPayload={data:{monthly:[
+    {period:'Jan',financials:{sales:'120',costs:'68',profit:'52'}},
+    {period:'Feb',financials:{sales:'155',costs:'82',profit:'73'}},
+    {period:'Mar',financials:{sales:'190',costs:'103',profit:'87'}},
+    {period:'Apr',financials:{sales:'230',costs:'122',profit:'108'}}
+  ]}};
+  const prepared=prepareData(apiPayload,{rows:'data.monthly',fields:{month:'period',sales:{path:'financials.sales',type:'number'},costs:{path:'financials.costs',type:'number'},profit:{path:'financials.profit',type:'number'}}});
+  make('jsonchart',{type:'line',x:'month',y:'sales',data:prepared,theme:'dark',ariaLabel:'Mapped API response, structurally switchable chart'});
+  const start=Date.now();
+  const prior=Array.from({length:120},(_,i)=>{
+    const k=i/10;
+    return {time:start-(119-i)*100,value:7.1+Math.sin(k*.9)*1.4+Math.cos(k*.21)*.7};
+  });
+  make('live', {type:'line',x:'time',y:'value',data:prior,theme:'scientific',animation:false,
+    axes:{x:{scale:{type:'time'},title:'Live event time'},y:{scale:{type:'linear'},title:'Voltage',unit:'mV'}},
+    streaming:{maxPoints:1200,timeField:'time',windowMs:30_000,maxFPS:30},
+    ariaLabel:'Live simulated telemetry with bounded time-window buffer'});
+  const live=charts.at(-1);
+  let sampleIndex=120;
+  liveTimer=setInterval(()=>{
+    const time=Date.now();
+    const k=sampleIndex++/10;
+    live.appendData({time,value:7.1+Math.sin(k*.9)*1.4+Math.cos(k*.21)*.7+Math.sin(k*2.5)*.12});
+    const stats=live.streamStats();
+    document.getElementById('livestream-status').textContent=
+      `${stats.length} buffered · ${stats.accepted} accepted · ${stats.evicted} evicted · ${livePaused?'render paused':'render active'} · ${live.renderer.toUpperCase()}`;
+  },100);
+  const counts={svg:charts.filter(c=>c.renderer==='svg').length,canvas:charts.filter(c=>c.renderer==='canvas').length};
+  document.getElementById('status').textContent=`M10.5 browser smoke: OK · ${charts.length} charts mounted · ${counts.svg} SVG / ${counts.canvas} Canvas · mode: ${mode}`;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  charts[1].on('viewportchange',event=>{const x=event.domains.x;document.getElementById('interactionStatus').textContent=x?`Visible scientific time: ${x[0].toFixed(2)} – ${x[1].toFixed(2)} seconds`:'Viewport changed';});
+  charts[1].on('crosshairmove',event=>{const d=event.data;document.getElementById('interactionStatus').textContent=`Cursor · Time: ${Number(d.x).toFixed(2)} s · Voltage: ${Number(d.y).toFixed(2)} mV`;});
+  window.grapheoxDemo=charts; window.grapheoxScientific={fit,boxRows,errorRows,histogramRows};
+}
+function showError(error){document.getElementById('status').textContent=`Browser smoke ERROR: ${error.stack}`;document.getElementById('status').style.color='salmon';console.error(error);}
+try{mount('auto');}catch(error){showError(error);}
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{try{mount(button.dataset.mode);}catch(error){showError(error);}}));
+let jsonChartMode=0;
+document.getElementById('jsonchart-change').addEventListener('click',()=>{
+  const chart=chartById.get('jsonchart');if(!chart)return;
+  jsonChartMode=(jsonChartMode+1)%3;
+  if(jsonChartMode===0)chart.setSpec({type:'line',x:'month',y:'sales'});
+  else if(jsonChartMode===1)chart.setSpec({type:'bar',x:'month',y:'sales'});
+  else chart.setSpec({type:'line',x:'month',series:['sales','costs','profit']});
+});
+let statRevision=0;
+document.getElementById('tree-change').addEventListener('click',()=>{
+  treeRevision++;const moved=hierarchyRows.map(r=>({...r}));
+  const item=moved.find(r=>r.id==='Specialized');item.parent=treeRevision%2?'Core':'Visualizations';
+  chartById.get('tree')?.setData(moved);
+});
+document.getElementById('sankey-change').addEventListener('click',()=>{
+  flowRevision++;const updated=flowRows.map((r,i)=>({...r,value:Math.max(1,r.value+Math.round(4*Math.sin(flowRevision+i)))}));
+  chartById.get('sankey')?.setData(updated);
+});
+document.getElementById('tree-update').addEventListener('click',()=>{
+  hierarchyRevision++;chartById.get('treemap')?.setData(hierarchyRows.map((r,i)=>({...r,value:r.value>0?Math.max(1,r.value+(i%2?1:-1)*hierarchyRevision*3):0})));
+});
+document.getElementById('timeline-update').addEventListener('click',()=>{
+  timelineRevision++;chartById.get('timeline')?.setData(timelineRows.map((r,i)=>({...r,end:r.end+(i%3===0?timelineRevision*3:0)})));
+});
+document.getElementById('stats-update').addEventListener('click',()=>{
+  statRevision++;
+  const changed=statisticalRows.map((r,i)=>({...r,value:r.value+Math.sin(i*.17+statRevision)*.42}));
+  for(const id of ['violin','beeswarm','density','ecdf','qq','ridgeline'])chartById.get(id)?.setData(changed);
+});
+document.getElementById('zoomIn').addEventListener('click',()=>charts[1]?.zoomAt(1.5));
+document.getElementById('zoomOut').addEventListener('click',()=>charts[1]?.zoomAt(1/1.5));
+document.getElementById('reset').addEventListener('click',()=>charts[1]?.resetZoom());
+let sampleRevision=0;
+document.getElementById('animate').addEventListener('click',()=>{sampleRevision++;charts[0]?.setData(datasets.revenue.map((row,i)=>({...row,revenue:row.revenue+(Math.sin(i*.85+sampleRevision)*11)})));});
+let donutRevision=0;
+document.getElementById('donut-change').addEventListener('click',()=>{
+  donutRevision++;
+  const chart=charts.find(c=>c.frame.pickMetadata.has('series-0') && c.frame.nodes.some(n=>n.id==='polar:total'));
+  chart?.setData(datasets.donut.map((r,i)=>({...r,value:Math.max(1,r.value+Math.round(Math.sin(i*1.9+donutRevision)*14))})));
+});
+let heatmapRevision=0;
+document.getElementById('multiline-change').addEventListener('click',()=>{
+  multiRevision++;
+  const chart=charts.find(c=>c.frame.pickMetadata.has('sales'));
+  chart?.setData(multiRows.map((r,i)=>({...r,sales:r.sales+8*Math.sin(i*.63+multiRevision),
+    costs:r.costs+4*Math.cos(i*.75+multiRevision),profit:r.profit+5*Math.sin(i*.5+multiRevision)})));
+});
+document.getElementById('candles-change').addEventListener('click',()=>{
+  candleRevision++;
+  const chart=charts.find(c=>c.frame.pickMetadata.has('price'));
+  chart?.setData(candleRows.map((r,i)=>{
+    const close=Math.max(r.low+.1,Math.min(r.high-.1,r.close+Math.sin(i*.45+candleRevision)*1.6));
+    return {...r,close};
+  }));
+});
+document.getElementById('heatmap-change').addEventListener('click',()=>{
+  heatmapRevision++;
+  const chart=charts.find(c=>c.accessibleData().columns.join(',')==='hour,day,load');
+  chart?.setData(datasets.weeklyHeat.map((row,i)=>({...row,load:Math.max(0,Math.min(100,row.load+Math.round(12*Math.sin(heatmapRevision*.7+i*.2))))})));
+});
+let radarRevision=0;
+document.getElementById('radar-change').addEventListener('click',()=>{
+  radarRevision++;
+  const radar=charts.find(c=>c.frame.pickMetadata.has('engine'));
+  radar?.setData({engine:datasets.polarValues.map((r,i)=>({...r,value:Math.max(1,Math.min(100,r.value+Math.sin(radarRevision+i)*12))})),
+    reference:datasets.polarValues.map((r,i)=>({...r,value:Math.max(20,r.value-12+(i%2)*9)}))});
+});
+let waterfallRevision=0;
+document.getElementById('waterfall-change').addEventListener('click',()=>{waterfallRevision++;const chart=charts.find(c=>c.accessibleData().columns.includes('delta'));chart?.setData(datasets.waterfall.map((r,i)=>({...r,delta:r.total?0:Math.round(r.delta+Math.sin(waterfallRevision+i)*4)})));});
+document.getElementById('livestream-toggle').addEventListener('click',event=>{
+  const live=charts.at(-1);if(!live)return;
+  if(livePaused){live.resumeStream();livePaused=false;event.currentTarget.textContent='Pause rendering';}
+  else{live.pauseStream();livePaused=true;event.currentTarget.textContent='Resume rendering';}
+});
+document.getElementById('livestream-reset').addEventListener('click',()=>charts.at(-1)?.setData([]));
+function downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('exportSvg').addEventListener('click',()=>{
+  try{downloadBlob(new Blob([charts[1].toSVG()],{type:'image/svg+xml;charset=utf-8'}),'grapheox-science.svg');}
+  catch(error){showError(error);}
+});
+document.getElementById('exportPng').addEventListener('click',async()=>{
+  try{downloadBlob(await charts[1].toPNG({scale:2}),'grapheox-science.png');}
+  catch(error){showError(error);}
+});
+document.getElementById('exportCsv').addEventListener('click',()=>{
+  try{downloadBlob(new Blob([charts[1].toCSV()],{type:'text/csv;charset=utf-8'}),'grapheox-science.csv');}
+  catch(error){showError(error);}
+});
+window.addEventListener('pagehide',()=>{if(liveTimer!==null)clearInterval(liveTimer);for(const c of charts)c.destroy();});
+</script></body></html>

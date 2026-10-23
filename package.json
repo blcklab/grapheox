@@ -1,0 +1,27 @@
+{
+  "name": "grapheox-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/grapheox"
+  ],
+  "scripts": {
+    "build": "npm run build -w @blcklab/grapheox",
+    "typecheck": "npm run typecheck -w @blcklab/grapheox",
+    "test": "npm run test -w @blcklab/grapheox",
+    "test:types": "tsc -p tests/types/tsconfig.json && tsc -p tests/types/tsconfig.browser.json",
+    "check": "npm run build && npm run typecheck && npm run test && npm run test:types && npm run test:soak && node scripts/verify-architecture.mjs && node scripts/verify-package.mjs",
+    "demo": "node scripts/serve-demo.mjs",
+    "bench": "node benchmarks/scene-picking.mjs",
+    "bench:scientific": "node benchmarks/scientific.mjs",
+    "bench:stream": "node benchmarks/streaming.mjs",
+    "test:soak": "node --expose-gc scripts/verify-soak.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "version": "0.1.0"
+}

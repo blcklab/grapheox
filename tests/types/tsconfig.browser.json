@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "declaration": false
+  },
+  "include": [
+    "./browser.fixture.ts",
+    "./m9-statistics.fixture.ts",
+    "./m10.5-data.fixture.ts"
+  ]
+}

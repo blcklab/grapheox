@@ -1,0 +1,129 @@
+{
+  "name": "@blcklab/grapheox",
+  "version": "0.1.0",
+  "description": "Framework-agnostic TypeScript visualization engine with SVG/Canvas, streaming, scientific statistics, polar, heatmap, financial, hierarchy and flow plots",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./themes": {
+      "types": "./dist/themes/index.d.ts",
+      "import": "./dist/themes/index.js"
+    },
+    "./package.json": "./package.json",
+    "./svg": {
+      "types": "./dist/renderers/index.d.ts",
+      "import": "./dist/renderers/index.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
+    },
+    "./canvas": {
+      "types": "./dist/renderers/canvas.d.ts",
+      "import": "./dist/renderers/canvas.js"
+    },
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion/index.js"
+    },
+    "./interactions": {
+      "types": "./dist/interactions/index.d.ts",
+      "import": "./dist/interactions/index.js"
+    },
+    "./scientific": {
+      "types": "./dist/scientific/index.d.ts",
+      "import": "./dist/scientific/index.js"
+    },
+    "./stream": {
+      "types": "./dist/streaming/index.d.ts",
+      "import": "./dist/streaming/index.js"
+    },
+    "./bars": {
+      "types": "./dist/bars/index.d.ts",
+      "import": "./dist/bars/index.js"
+    },
+    "./curves": {
+      "types": "./dist/curves/index.d.ts",
+      "import": "./dist/curves/index.js"
+    },
+    "./areas": {
+      "types": "./dist/areas/index.d.ts",
+      "import": "./dist/areas/index.js"
+    },
+    "./polar": {
+      "types": "./dist/polar/index.d.ts",
+      "import": "./dist/polar/index.js"
+    },
+    "./finance": {
+      "types": "./dist/finance/index.d.ts",
+      "import": "./dist/finance/index.js"
+    },
+    "./heatmap": {
+      "types": "./dist/heatmap/index.d.ts",
+      "import": "./dist/heatmap/index.js"
+    },
+    "./structures": {
+      "types": "./dist/structures/index.d.ts",
+      "import": "./dist/structures/index.js"
+    },
+    "./statistics": {
+      "types": "./dist/statistics/index.d.ts",
+      "import": "./dist/statistics/index.js"
+    },
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./dist/data/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blcklab/grapheox.git",
+    "directory": "packages/grapheox"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "charts",
+    "visualization",
+    "typescript",
+    "svg",
+    "canvas",
+    "scientific",
+    "statistics",
+    "realtime",
+    "streaming",
+    "data-visualization",
+    "framework-agnostic",
+    "heatmap",
+    "sankey"
+  ],
+  "homepage": "https://github.com/blcklab/grapheox#readme",
+  "bugs": {
+    "url": "https://github.com/blcklab/grapheox/issues"
+  }
+}
