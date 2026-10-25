@@ -51,6 +51,7 @@ export function sceneFrame(revision: number, size: SceneFrame['size'], nodes: re
     if(node.kind==='rect')return Object.freeze({...node,rect:Object.freeze({...node.rect})});
     if(node.kind==='sector')return Object.freeze({...node,center:Object.freeze({...node.center})});
     if(node.kind==='text')return Object.freeze({...node,at:Object.freeze({...node.at})});
+    if(node.kind==='path'&&node.dash)return Object.freeze({...node,dash:Object.freeze([...node.dash])});
     return Object.freeze({...node});
   };
   const owned=Object.freeze(nodes.map(copyNode));

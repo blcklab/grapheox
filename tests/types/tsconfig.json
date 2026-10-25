@@ -1,5 +1,17 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "noEmit": true, "lib": ["ES2022"], "declaration": false },
-  "include": ["./fixture.ts", "./m10-structures.fixture.ts"]
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": [
+      "ES2022"
+    ],
+    "declaration": false
+  },
+  "include": [
+    "./fixture.ts",
+    "./dual-axes.fixture.ts",
+    "./scientific5.fixture.ts",
+    "./m10-structures.fixture.ts",
+    "./scientific6.fixture.ts"
+  ]
 }

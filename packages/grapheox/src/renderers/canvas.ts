@@ -75,6 +75,8 @@ function drawNode(ctx:CanvasRenderingContext2D,node:SceneNode):void{
       if(s.fill){ctx.fillStyle=safePaint(s.fill);ctx.fill();}
       if(s.stroke){ctx.strokeStyle=safePaint(s.stroke);ctx.stroke();}
     }else if(node.kind==='path'){
+      ctx.lineWidth=node.strokeWidth??1;
+      if(node.dash?.length && typeof ctx.setLineDash==='function')ctx.setLineDash([...node.dash]);
       const native=path2D(node.d);
       const trace=()=>traceSimplePath(ctx,node.d);
       paint(ctx,node,trace,native);

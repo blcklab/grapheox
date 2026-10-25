@@ -17,7 +17,8 @@ export type DataSet<T extends object>=DataInput<T>|Readonly<Record<string,DataIn
 export type BrowserChartOptions<T extends object=Row>=Readonly<{
   data:DataSet<T>;
   responsive?:boolean;height?:number;theme?:string|ThemeTokens;
-  plugins?:readonly ChartPlugin[];ariaLabel?:string;tooltip?:boolean;legend?:boolean;
+  plugins?:readonly ChartPlugin[];ariaLabel?:string;tooltip?:boolean;legend?:ChartSpec<T>['legend'];
+  annotations?:ChartSpec<T>['annotations'];
   renderer?:'svg'|'canvas'|'auto';
   interactions?:ChartSpec<T>['interactions'];
   pluginInteractions?:ChartSpec<T>['pluginInteractions'];
@@ -64,7 +65,7 @@ export interface ChartHandle<T extends object=Row>{
 }
 const isDataInput=(value:DataSet<object>):value is DataInput<object>=>Array.isArray(value)||Boolean(value&&typeof value==='object'&&'kind'in value&&value.kind==='columns');
 const resolveData=<T extends object>(data:DataSet<T>):Readonly<Record<string,DataInput<T>>>=>isDataInput(data as DataSet<object>)?{main:data as DataInput<T>}:data as Readonly<Record<string,DataInput<T>>>;
-const normalize=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=>{
+const normalizeBase=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=>{
   const interactions={...(options.interactions?{interactions:options.interactions}:{}),
     ...(options.pluginInteractions?{pluginInteractions:options.pluginInteractions}:{}),
     ...(options.transforms?{transforms:options.transforms}:{})};
@@ -97,7 +98,7 @@ const normalize=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=
     const items=options.series;
     if(!Array.isArray(items)||!items.length||items.length>64||items.some(k=>typeof k!=='string'||!k.trim())||new Set(items).size!==items.length)
       throw new TypeError('Line series requires 1–64 unique nonempty fields');
-    const layers=items.map((y,i)=>({id:`series-${i}`,label:y,type:options.type,x:options.x,y,
+    const layers=items.map((y,i)=>({id:`series-${i}`,label:y,type:options.type,x:(options as {x:Extract<keyof T,string>}).x,y,
       ...('stepPosition'in options&&options.stepPosition!==undefined?{stepPosition:options.stepPosition}:{})})) as ChartSpec<T>['layers'];
     return {layers,...(theme?{theme}:{}),...interactions,...(options.axes?{axes:options.axes}:{}),...(options.legend!==undefined?{legend:options.legend}:{})};
   }
@@ -117,6 +118,12 @@ const normalize=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=
     for(const key of keys)if(config[key]!==undefined)mark[key]=config[key];
     return {layers:[mark as unknown as ChartSpec<T>['layers'][number]],
       ...(theme?{theme}:{}),...interactions,...(options.axes?{axes:options.axes}:{}),...(options.legend!==undefined?{legend:options.legend}:{})};
+  }
+  if(!('layers'in options)&&options.type==='radial-faceted-bar'){
+    const opt=options as unknown as Record<string,unknown>;
+    const mark:Record<string,unknown>={id:'series-0',type:options.type};
+    for(const field of ['group','category','value','series','low','high','maxValue','scaleMode','colorBy','innerRadius','gapAngle','startAngle','showGrid','centerLabel','valueUnit','showCategoryLabels'])if(opt[field]!==undefined)mark[field]=opt[field];
+    return {layers:[mark as ChartSpec<T>['layers'][number]],...(theme?{theme}:{}),...interactions,...(options.legend!==undefined?{legend:options.legend}:{})};
   }
   if(!('layers'in options)&&['radar','polar-area','radial-bar','radial-area'].includes(options.type)){
     const opt=options as unknown as Record<string,unknown>;
@@ -145,6 +152,11 @@ const normalize=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=
     ...(theme?{theme}:{})
   } as ChartSpec<T>:simpleSpec((options as {type:'line'|'scatter'|'bar'|'area'}).type,(options as {x:Extract<keyof T,string>}).x,(options as {y:Extract<keyof T,string>}).y,theme);
   return {...base,...interactions,...(options.axes?{axes:options.axes}:{}),...(options.legend!==undefined?{legend:options.legend}:{})};
+};
+/** Keep scientific annotations in both high-level and composable chart configurations. */
+const normalize=<T extends object>(options:BrowserChartOptions<T>):ChartSpec<T>=>{
+  const spec=normalizeBase(options);
+  return options.annotations!==undefined?{...spec,annotations:options.annotations}:spec;
 };
 const fallbackMeasure:TextMeasurer=(text,token)=>{const fontSize=Number.parseFloat(token)||12;return {width:text.length*fontSize*.55,ascent:fontSize*.8,descent:fontSize*.2};};
 const dimension=(n:number|undefined,fallback:number)=>typeof n==='number'&&Number.isFinite(n)&&n>=0?n:fallback;
@@ -213,9 +225,10 @@ export function createChart<T extends object>(hostInput:string|HTMLElement|SVGSV
     if(disposed)throw new Error('Chart has been destroyed');
     const dims=size();width=dims.width;height=dims.height;
     const theme=effectiveTheme();
-    const axes=domains.x||domains.y?{
+    const axes=domains.x||domains.y||domains.yRight?{
       x:domains.x?{...spec.axes?.x,scale:{...(coords?.x.spec??spec.axes?.x?.scale??{type:'linear'}),domain:domains.x}}:spec.axes?.x,
       y:domains.y?{...spec.axes?.y,scale:{...(coords?.y.spec??spec.axes?.y?.scale??{type:'linear'}),domain:domains.y}}:spec.axes?.y,
+      yRight:domains.yRight?{...spec.axes?.yRight,scale:{...(coords?.yRight?.spec??spec.axes?.yRight?.scale??{type:'linear'}),domain:domains.yRight}}:spec.axes?.yRight,
     }:spec.axes;
     const liveSpec={...spec,...(axes?{axes}:{}),...(!theme&&typeof themeOverride==='string'?{theme:themeOverride}:{})} as ChartSpec<T>;
     const config=theme?{size:dims,measureText:measure,themeOverride:theme}:{size:dims,measureText:measure};
@@ -453,6 +466,7 @@ export function createChart<T extends object>(hostInput:string|HTMLElement|SVGSV
         // Do not unintentionally inherit old transforms or plugin controller requests.
         if(!('transforms'in next.spec))delete candidate.transforms;
         if(!('pluginInteractions'in next.spec))delete candidate.pluginInteractions;
+        if(!('annotations'in next.spec))delete candidate.annotations;
         return normalize(candidate as BrowserChartOptions<T>);
       })():spec;
       const candidateData=next.data?resolveData(next.data):data;

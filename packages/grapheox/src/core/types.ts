@@ -26,7 +26,7 @@ export type ScaleSpec =
   | Readonly<{ type: 'band'; domain?: readonly string[]; padding?: number }>
   | Readonly<{ type: `plugin:${string}`; options?: JsonRecord }>;
 export type AxisSpec = Readonly<{ scale: ScaleSpec; title?: string; unit?: string; formatId?: string }>;
-export type MarkSpec<T extends object = Row> =
+export type MarkSpec<T extends object = Row> = (
   | Readonly<{ id: string; type: 'line' | 'bar' | 'area'; dataId?: string; label?: string; color?: string; x: FieldName<T>; y: FieldName<T> }>
   | Readonly<{ id: string; type: 'spline' | 'step-line'; dataId?: string; label?: string; color?: string; x: FieldName<T>; y: FieldName<T>; stepPosition?: StepPosition }>
   | Readonly<{ id: string; type: 'bubble'; dataId?: string; label?: string; color?: string; x: FieldName<T>; y: FieldName<T>; size: FieldName<T>; minRadius?: number; maxRadius?: number; symbol?: ScatterSymbol }>
@@ -53,21 +53,28 @@ export type MarkSpec<T extends object = Row> =
   | Readonly<{ id: string; type: 'treemap' | 'tree'; dataId?: string; label?: string; idField: FieldName<T>; parent: FieldName<T>; value?: FieldName<T> }>
   | Readonly<{ id: string; type: 'sankey'; dataId?: string; label?: string; source: FieldName<T>; target: FieldName<T>; value: FieldName<T> }>
   | Readonly<{ id: string; type: 'timeline'; dataId?: string; label?: string; lane: FieldName<T>; start: FieldName<T>; end: FieldName<T>; itemLabel?: FieldName<T> }>
+  | Readonly<{ id: string; type: 'radial-faceted-bar'; dataId?: string; label?: string; group: FieldName<T>; category: FieldName<T>; value: FieldName<T>; series?: FieldName<T>; low?: FieldName<T>; high?: FieldName<T>; maxValue?: number; scaleMode?: 'independent' | 'shared'; colorBy?: 'group' | 'category' | 'series'; innerRadius?: number; gapAngle?: number; startAngle?: number; showGrid?: boolean; centerLabel?: string; valueUnit?: string; showCategoryLabels?: boolean | 'auto' }>
   | Readonly<{ id: string; type: 'radial-area'; dataId?: string; label?: string; color?: string;
     angle: FieldName<T>; value: FieldName<T>; maxValue?: number; startAngle?: number;
     clockwise?: boolean; showGrid?: boolean; closeLoop?: boolean }>
-  | Readonly<{ id: string; type: `plugin:${string}`; dataId?: string; label?: string; options?: JsonRecord }>;
+  | Readonly<{ id: string; type: `plugin:${string}`; dataId?: string; label?: string; options?: JsonRecord }> ) & Readonly<{yAxis?:'left'|'right'}>;
 export interface ChartSpec<T extends object = Row> {
   /** Sequential, scoped data-view transforms applied before layout. */
   readonly transforms?: readonly Readonly<{type: `plugin:${string}`; dataId?: string; options?: JsonRecord}>[];
   readonly layers: readonly MarkSpec<T>[];
-  readonly axes?: Readonly<{ x?: AxisSpec; y?: AxisSpec }>;
+  /** Optional second independent numeric Y axis. Only Cartesian marks can bind to it. */
+  readonly axes?: Readonly<{ x?: AxisSpec; y?: AxisSpec; yRight?: AxisSpec }>;
   readonly theme?: string;
-  readonly legend?: boolean;
+  /** Built-in legend, hidden legend, or an explicit publication-style legend. */
+  readonly legend?: boolean | import('../scientific/legends.js').PublicationLegend;
+  /** JSON-safe reference lines, arrows, statistical labels and equations. */
+  readonly annotations?: readonly import('../scientific/annotations.js').ScientificAnnotation[];
   readonly interactions?: Readonly<{ zoom?: boolean; pan?: boolean; crosshair?: boolean }>;
   readonly pluginInteractions?: readonly Readonly<{ type: `plugin:${string}`; options?: JsonRecord }>[];
 }
 export type SimpleChartSpec<T extends object> = Readonly<{
+  type:'radial-faceted-bar'; group:FieldName<T>; category:FieldName<T>; value:FieldName<T>; series?:FieldName<T>; low?:FieldName<T>; high?:FieldName<T>; maxValue?:number; scaleMode?:'independent'|'shared'; colorBy?:'group'|'category'|'series'; innerRadius?:number; gapAngle?:number; startAngle?:number; showGrid?:boolean; centerLabel?:string; valueUnit?:string; showCategoryLabels?:boolean|'auto'; theme?:string;axes?:never;
+}> | Readonly<{
   type:'treemap' | 'tree'; idField?:FieldName<T>; parent?:FieldName<T>; value?:FieldName<T>; theme?:string;axes?:never;
 }> | Readonly<{
   type:'sankey'; source?:FieldName<T>; target?:FieldName<T>; value?:FieldName<T>; theme?:string;axes?:never;
@@ -126,7 +133,7 @@ export type TextMetrics = Readonly<{ width: number; ascent: number; descent: num
 export type TextMeasurer = (text: string, fontToken: string) => TextMetrics;
 export type SceneNode =
   | Readonly<{ kind: 'group'; id: string; children: readonly SceneNode[]; clipId?: string; clip?: Rect; opacity?: number }>
-  | Readonly<{ kind: 'path'; id: string; d: string; stroke?: string; fill?: string; opacity?: number }>
+  | Readonly<{ kind: 'path'; id: string; d: string; stroke?: string; fill?: string; strokeWidth?: number; dash?: readonly number[]; opacity?: number }>
   | Readonly<{ kind: 'rect'; id: string; rect: Rect; fill?: string; stroke?: string; opacity?: number }>
   | Readonly<{ kind: 'sector'; id: string; center: Vec2; innerRadius: number; outerRadius: number;
     startAngle: number; endAngle: number; datumIndex: number; fill: string; stroke?: string; opacity?: number }>
@@ -207,7 +214,7 @@ export type ChartEvent =
   | Readonly<{ type: 'pointfocus'; cause: 'pointer' | 'keyboard' | 'api'; hit: HitResult }>
   | Readonly<{ type: 'pointactivate'; cause: 'pointer' | 'keyboard' | 'api'; hit: HitResult }>
   | Readonly<{ type: 'selectionchange'; cause: 'pointer' | 'keyboard' | 'api'; selected: readonly HitResult[] }>
-  | Readonly<{ type: 'viewportchange'; cause: 'pointer' | 'keyboard' | 'api'; viewport: Rect; domains: Readonly<{x?:readonly [number,number];y?:readonly [number,number]}> }>
+  | Readonly<{ type: 'viewportchange'; cause: 'pointer' | 'keyboard' | 'api'; viewport: Rect; domains: Readonly<{x?:readonly [number,number];y?:readonly [number,number];yRight?:readonly [number,number]}> }>
   | Readonly<{ type: 'crosshairmove'; cause: 'pointer' | 'keyboard' | 'api'; screen: Vec2; data: Readonly<{x:number|string;y:number|string}> }>
   | Readonly<{ type: 'datachange'; revision: number; dataId: string }>
   | Readonly<{ type: 'streamappend'; dataId: string; appended: number; evicted: number; length: number }>
@@ -217,7 +224,7 @@ export type ChartSnapshot = Readonly<{
   revision: number; spec: ChartSpec; dataRevision: number; viewport: Rect;
 }>;
 export type ChartModel = Readonly<{ frame: SceneFrame; snapshot: ChartSnapshot; views: Readonly<Record<string,DataView>>; coordinates: Readonly<{
-  plot: Rect; x: Readonly<{mapping: ScaleMapping;spec: ScaleSpec}>; y: Readonly<{mapping: ScaleMapping;spec: ScaleSpec}>;
+  plot: Rect; x: Readonly<{mapping: ScaleMapping;spec: ScaleSpec}>; y: Readonly<{mapping: ScaleMapping;spec: ScaleSpec}>; yRight?: Readonly<{mapping: ScaleMapping;spec: ScaleSpec}>;
 }> }>;
 export interface CompileOptions {
   readonly size: Size;

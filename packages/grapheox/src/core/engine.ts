@@ -1,3 +1,5 @@
+import {annotationNodes,validateAnnotations} from '../scientific/annotations.js';
+import {publicationLegendNodes,validateLegend} from '../scientific/legends.js';
 import type {
   AxisSpec, ChartModel, ChartSpec, CompileOptions, DataInput, DataView,
   EngineOptions, GrapheoxEngine, InteractionContext, InteractionController, JsonValue, MarkSpec, Rect, Row, Scalar,
@@ -13,6 +15,7 @@ import {readableTicks} from '../axes/readable.js';
 import {builtInThemes, validateTheme} from '../themes/index.js';
 import {EnginePlugins} from './plugins.js';
 import {polarChart} from '../polar/compile.js';
+import {facetedRadialChart,validateFacetedRadialMark} from '../polar/faceted.js';
 import {radialChart, isRadialMark} from '../polar/radial.js';
 import {isAdvancedBar,makeBarLayout,barNodes} from '../bars/layout.js';
 import {stackedAreaRows,stackedAreaNodes} from '../areas/stacked.js';
@@ -21,16 +24,26 @@ import {isFinancialMark, financialChart, validateFinancialMark} from '../finance
 import {isStatisticalMark,statisticalDomains,statisticalNodes,validateStatisticalMark} from '../statistics/geometry.js';
 import {hierarchyScene,sankeyScene,timelineScene} from '../structures/layout.js';
 
-const builtin = new Set(['line','scatter','bar','area','band','errorbar','boxplot','pie','donut', 'grouped-bar','stacked-bar','stacked-100-bar','horizontal-bar','diverging-bar','waterfall','spline','step-line','bubble','stacked-area','radar','polar-area','radial-bar','radial-area','heatmap','matrix','candlestick','ohlc','volume','violin','beeswarm','density','ecdf','qq','ridgeline','treemap','tree','sankey','timeline']);
+const secondaryCompatible = new Set(['line','spline','step-line','scatter','bubble','area','band','errorbar','boxplot']);
+const builtin = new Set(['line','scatter','bar','area','band','errorbar','boxplot','pie','donut', 'grouped-bar','stacked-bar','stacked-100-bar','horizontal-bar','diverging-bar','waterfall','spline','step-line','bubble','stacked-area','radar','polar-area','radial-bar','radial-area','radial-faceted-bar','heatmap','matrix','candlestick','ohlc','volume','violin','beeswarm','density','ecdf','qq','ridgeline','treemap','tree','sankey','timeline']);
 function validateSpec(spec:ChartSpec):void {
   if (!spec || !Array.isArray(spec.layers) || !spec.layers.length) throw new Error('ChartSpec.layers must be nonempty');
   // Spec values must be JSON serializable. Runtime bindings live separately.
   assertJson(spec);
+  validateAnnotations(spec.annotations);
+  if(spec.legend===null)throw new TypeError('legend must be a boolean or legend definition');
+  if(typeof spec.legend==='object'){
+    validateLegend(spec.legend);
+    if(spec.layers.some(m=>['pie','donut','radar','polar-area','radial-bar','radial-area','radial-faceted-bar','treemap','tree','sankey','timeline','candlestick','ohlc','volume','heatmap','matrix'].includes(m.type)))
+      throw new TypeError('Custom chart legends currently support ordinary Cartesian charts; use FigureOptions.legend for other chart families');
+  }
   const ids=new Set<string>();
   for(const mark of spec.layers) {
     if (!mark || typeof mark.id!=='string' || !mark.id.trim()) throw new Error('Every layer needs a nonempty ID');
     if(ids.has(mark.id))throw new Error(`Duplicate layer ID: ${mark.id}`);
     ids.add(mark.id);
+    if(mark.yAxis!==undefined && !['left','right'].includes(mark.yAxis))throw new TypeError(`Invalid yAxis for ${mark.id}`);
+    if(mark.yAxis==='right'&&!secondaryCompatible.has(mark.type))throw new TypeError(`Secondary Y axis unsupported for ${mark.type}`);
     if (!builtin.has(mark.type) && !mark.type.startsWith('plugin:')) throw new Error(`Unsupported mark type: ${mark.type}`);
     if (!mark.type.startsWith('plugin:')) {
       if(isFinancialMark(mark.type)){validateFinancialMark(mark);continue;}
@@ -45,6 +58,7 @@ function validateSpec(spec:ChartSpec):void {
         continue;
       }
       if(isStatisticalMark(mark.type)){validateStatisticalMark(mark);continue;}
+      if(mark.type==='radial-faceted-bar'){validateFacetedRadialMark(mark);continue;}
       if(isRadialMark(mark.type)){
         for(const key of (mark.type==='radial-area'?['angle','value']:['category','value'])){
           const field=(mark as unknown as Record<string,unknown>)[key];
@@ -94,9 +108,10 @@ function assertJson(value:unknown, visited=new Set<object>()):void {
   for(const item of Object.values(value))assertJson(item,visited);
   visited.delete(value);
 }
-function collect(spec:ChartSpec, store:DataStore, axis:'x'|'y'): (number|string)[] {
+function collect(spec:ChartSpec, store:DataStore, axis:'x'|'y',side:'left'|'right'='left'): (number|string)[] {
   const values:(number|string)[]=[];
   for(const mark of spec.layers) {
+    if(axis==='y'&&(mark.yAxis??'left')!==side)continue;
     if(mark.type.startsWith('plugin:'))continue;
     const data=store.get(mark.dataId??'main');
     if(isStatisticalMark(mark.type)){
@@ -151,13 +166,19 @@ function displayScale(spec:ScaleSpec,values:readonly (number|string)[],lowPad:nu
   const span=hi===lo?(Math.abs(lo)||1)*0.1:hi-lo;
   return {...spec,domain:[lo-span*lowPad,hi+span*highPad]};
 }
-function legendNodes(spec:ChartSpec,plot:Rect,theme:ThemeTokens,measure:TextMeasurer):SceneNode[]{
+function legendNodes(spec:ChartSpec,plot:Rect,theme:ThemeTokens,measure:TextMeasurer,size?:{width:number;height:number}):SceneNode[]{
   if(spec.legend===false)return [];
-  if(spec.layers.length<2&&!spec.layers.some(m=>(isAdvancedBar(m.type)||m.type==='stacked-area')&&'series'in m&&m.series&&m.series.length>1))return [];
+  if(spec.legend===null)throw new TypeError('legend must be a boolean or legend definition');
+  if(typeof spec.legend==='object'){
+    const bottom=spec.legend.position==='bottom';
+    const zone=bottom?{x:plot.x,y:plot.y+plot.height+(spec.axes?.x?.title?theme.fontSize*2+32:theme.fontSize+26),width:plot.width,height:Math.max(0,(size?.height??plot.y+plot.height+120)-(plot.y+plot.height+(spec.axes?.x?.title?theme.fontSize*2+32:theme.fontSize+26)))}:{x:plot.x,y:0,width:plot.width,height:plot.y-2};
+    return publicationLegendNodes(spec.legend,zone,theme,measure,'chart:publication-legend');
+  }
+  if(spec.layers.length<2&&!spec.layers.some(m=>(isAdvancedBar(m.type)||m.type==='stacked-area')&&'series'in m&&Array.isArray(m.series)&&m.series.length>1))return [];
   const font=`${theme.fontSize}px ${theme.fontFamily}`;
   const nodes:SceneNode[]=[];let px=plot.x;
   for(const [i,layer] of spec.layers.entries()) {
-    const labels=(isAdvancedBar(layer.type)||layer.type==='stacked-area')&&'series'in layer&&layer.series&&layer.series.length>1?layer.series:[layer.label??layer.id];
+    const labels=(isAdvancedBar(layer.type)||layer.type==='stacked-area')&&'series'in layer&&Array.isArray(layer.series)&&layer.series.length>1?layer.series:[layer.label??layer.id];
     for(const [j,text] of labels.entries()){ 
     const w=measure(text,font).width;
     if(px+w+26>plot.x+plot.width)break;
@@ -169,7 +190,7 @@ function legendNodes(spec:ChartSpec,plot:Rect,theme:ThemeTokens,measure:TextMeas
   }
   return nodes;
 }
-function axesNodes(plot:Rect, theme:ThemeTokens, spec:ChartSpec, xs:ScaleSpec, ys:ScaleSpec, xv:readonly (number|string)[], yv:readonly (number|string)[], x:ScaleMapping,y:ScaleMapping,measure:TextMeasurer):SceneNode[] {
+function axesNodes(plot:Rect, theme:ThemeTokens, spec:ChartSpec, xs:ScaleSpec, ys:ScaleSpec, xv:readonly (number|string)[], yv:readonly (number|string)[], x:ScaleMapping,y:ScaleMapping,measure:TextMeasurer, secondary?:Readonly<{spec:ScaleSpec;values:readonly (number|string)[];mapping:ScaleMapping}>):SceneNode[] {
   const nodes:SceneNode[]=[];
   const font=`${theme.fontSize}px ${theme.fontFamily}`;
   const xt=readableTicks(axisTicks(xs,xv,x,plot.width),'x',font,measure),yt=readableTicks(axisTicks(ys,yv,y,plot.height),'y',font,measure);
@@ -189,6 +210,19 @@ function axesNodes(plot:Rect, theme:ThemeTokens, spec:ChartSpec, xs:ScaleSpec, y
     {kind:'path',id:'axis:x',d:`M${plot.x},${plot.y+plot.height} L${plot.x+plot.width},${plot.y+plot.height}`,stroke:theme.mutedForeground},
     {kind:'path',id:'axis:y',d:`M${plot.x},${plot.y} L${plot.x},${plot.y+plot.height}`,stroke:theme.mutedForeground},
   );
+  if(secondary){
+    const ticks=readableTicks(axisTicks(secondary.spec,secondary.values,secondary.mapping,plot.height),'y',font,measure);
+    const rx=plot.x+plot.width;
+    nodes.push({kind:'path',id:'axis:yRight',d:`M${rx},${plot.y} L${rx},${plot.y+plot.height}`,stroke:theme.mutedForeground});
+    for(let i=0;i<ticks.length;i++){
+      const tick=ticks[i]!;
+      if(tick.position<plot.y-0.01||tick.position>plot.y+plot.height+0.01)continue;
+      nodes.push({kind:'path',id:`tick:yRight:${i}`,d:`M${rx},${tick.position} L${rx+5},${tick.position}`,stroke:theme.mutedForeground});
+      nodes.push({kind:'text',id:`label:yRight:${i}`,at:{x:rx+9,y:tick.position+theme.fontSize*.32},value:tick.label,fontToken:font,fill:theme.mutedForeground,anchor:'start'});
+    }
+    const info=spec.axes?.yRight;
+    if(info?.title)nodes.push({kind:'text',id:'title:yRight',at:{x:rx+Math.max(45,theme.fontSize*4),y:plot.y+plot.height/2},value:info.title+(info.unit?` (${info.unit})`:''),fontToken:font,fill:theme.foreground,anchor:'middle',rotate:90});
+  }
   const xlabel=spec.axes?.x?.title,ylabel=spec.axes?.y?.title;
   if(xlabel)nodes.push({kind:'text',id:'title:x',at:{x:plot.x+plot.width/2,y:plot.y+plot.height+theme.fontSize*2+18},value:xlabel+(spec.axes?.x?.unit?` (${spec.axes.x.unit})`:''),fontToken:font,fill:theme.foreground,anchor:'middle'});
   if(ylabel)nodes.push({kind:'text',id:'title:y',at:{x:Math.max(11,theme.fontSize),y:plot.y+plot.height/2},value:ylabel+(spec.axes?.y?.unit?` (${spec.axes.y.unit})`:''),fontToken:font,fill:theme.foreground,anchor:'middle',rotate:-90});
@@ -247,6 +281,19 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
         const snapshot=Object.freeze({revision,spec:cloneFrozenJson(spec) as ChartSpec<Row>,dataRevision:sourceStore.revision,viewport:built.plot});
         return Object.freeze({frame,snapshot,views:visibleViews,coordinates:Object.freeze({plot:built.plot,x:Object.freeze({mapping:built.x,spec:built.xSpec}),y:Object.freeze({mapping:built.y,spec:built.ySpec})})});
       }
+      if(spec.layers.some(m=>m.type==='radial-faceted-bar')){
+        if(spec.layers.length!==1||spec.axes||spec.interactions?.zoom||spec.interactions?.pan||spec.interactions?.crosshair)
+          throw new TypeError('Faceted radial charts require one radial layer, without Cartesian axes or interactions');
+        const mark=spec.layers[0]!;
+        if(mark.type!=='radial-faceted-bar')throw new TypeError('Mixed coordinate systems');
+        const built=facetedRadialChart(mark,store.get(mark.dataId??'main'),config.size,theme,config.measureText,spec.legend!==false);
+        const frame=sceneFrame(++revision,config.size,built.nodes,built.pick);
+        const snapshot=Object.freeze({revision,spec:cloneFrozenJson(spec) as ChartSpec<Row>,dataRevision:sourceStore.revision,viewport:built.plot});
+        const neutral=createScale({type:'linear',domain:[0,1]},[0,1],[0,1]);
+        return Object.freeze({frame,snapshot,views:visibleViews,coordinates:Object.freeze({plot:built.plot,
+          x:Object.freeze({mapping:neutral,spec:{type:'linear' as const,domain:[0,1] as const}}),
+          y:Object.freeze({mapping:neutral,spec:{type:'linear' as const,domain:[0,1] as const}})})});
+      }
       const radial=spec.layers.some(m=>isRadialMark(m.type));
       if(radial){
         if(spec.layers.some(m=>!isRadialMark(m.type)))throw new TypeError('Radial charts cannot mix with Cartesian, pie, or donut layers');
@@ -299,7 +346,14 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
         if(measure&&measure.type!=='linear'&&measure.type!=='symlog')throw new TypeError('Advanced bars require a linear or symlog numeric axis');
       }
       const axes=spec.axes;
+      const secondaryMarks=spec.layers.filter(m=>m.yAxis==='right');
+      if(axes?.yRight&&!secondaryMarks.length)throw new TypeError('yRight axis requires at least one right-bound layer');
+      if(secondaryMarks.length===spec.layers.length)throw new TypeError('Secondary Y axis requires at least one left-bound layer');
+      if(secondaryMarks.length && spec.layers.some(m=>isAdvancedBar(m.type)||m.type==='stacked-area'||m.type==='heatmap'||m.type==='matrix'||isStatisticalMark(m.type)))
+        throw new TypeError('Secondary Y axis cannot mix with specialized Cartesian layouts');
+      if(secondaryMarks.length&&axes?.yRight?.scale.type==='band')throw new TypeError('Secondary Y axis must be continuous');
       const xv=collect(spec as ChartSpec<Row>,store,'x'),yv=collect(spec as ChartSpec<Row>,store,'y');
+      const rightValues=secondaryMarks.length?collect(spec as ChartSpec<Row>,store,'y','right'):[];
       const violin=spec.layers.some(m=>m.type==='violin'||m.type==='beeswarm');
       const ridge=spec.layers.some(m=>m.type==='ridgeline');
       if(violin&&spec.layers.some(m=>!['violin','beeswarm','boxplot','errorbar'].includes(m.type)))throw new TypeError('Violin/beeswarm require compatible categorical x layers');
@@ -309,7 +363,8 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
       // Advanced bar categories always use a categorical coordinate axis, even when IDs are numbers.
       if(barOrientations.size&&!horizontal&&!axes?.x?.scale)xspec={type:'band'};
       // Bar/area zero baselines must be visible unless the user explicitly supplied a domain.
-      if (!('domain' in yspec && yspec.domain) && spec.layers.some(m=>m.type==='bar'||m.type==='area'||m.type==='stacked-area'||isAdvancedBar(m.type)) && yspec.type==='linear'&&!horizontal) yv.push(0);
+      if (!('domain' in yspec && yspec.domain) && spec.layers.some(m=>m.yAxis!=='right'&&(m.type==='bar'||m.type==='area'||m.type==='stacked-area'||isAdvancedBar(m.type))) && yspec.type==='linear'&&!horizontal) yv.push(0);
+      if(secondaryMarks.some(m=>m.type==='area')&&!(axes?.yRight?.scale && 'domain' in axes.yRight.scale && axes.yRight.scale.domain))rightValues.push(0);
       if(horizontal&&xspec.type==='linear'&&!('domain'in xspec&&xspec.domain))xv.push(0);
       // Keep variable-size and custom scatter glyphs inside automatically inferred domains.
       // Respect explicit domains: users may intentionally clip oversized glyphs.
@@ -318,11 +373,15 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
       const xPad=Math.max(.025,axisPad(plot.width));
       const yPad=Math.max(.075,axisPad(plot.height));
       xspec=displayScale(xspec,xv,horizontal?0:xPad,horizontal?0.06:xPad);
-      const keepZeroFloor=!horizontal&&spec.layers.some(m=>m.type==='bar'||m.type==='area'||m.type==='stacked-area'||isAdvancedBar(m.type))&&!yv.some(v=>typeof v==='number'&&v<0);
+      const keepZeroFloor=!horizontal&&spec.layers.some(m=>m.yAxis!=='right'&&(m.type==='bar'||m.type==='area'||m.type==='stacked-area'||isAdvancedBar(m.type)))&&!yv.some(v=>typeof v==='number'&&v<0);
       yspec=displayScale(yspec,yv,keepZeroFloor?0:yPad,yPad);
+      const rightInitial=axes?.yRight?.scale??{type:'linear' as const};
+      if(secondaryMarks.length && (rightInitial.type==='band'||rightInitial.type.startsWith('plugin:')))throw new TypeError('Secondary Y axis requires a built-in continuous scale');
+      const rightSpec=secondaryMarks.length?displayScale(rightInitial,rightValues,secondaryMarks.some(m=>m.type==='area')&&rightValues.every(v=>typeof v!=='number'||v>=0)?0:yPad,yPad):undefined;
       const x=scaleFor(xspec,xv,[plot.x,plot.x+plot.width],plugins);
       const y=scaleFor(yspec,yv,horizontal||heat?[plot.y,plot.y+plot.height]:[plot.y+plot.height,plot.y],plugins);
-      const nodes:SceneNode[]=[{kind:'rect',id:'surface',rect:{x:0,y:0,width:config.size.width,height:config.size.height},fill:theme.surface},{kind:'rect',id:'plot:surface',rect:plot,fill:theme.plotSurface},...axesNodes(plot,theme,spec as ChartSpec<Row>,xspec,yspec,xv,yv,x,y,config.measureText),...legendNodes(spec as ChartSpec<Row>,plot,theme,config.measureText)];
+      const yRight=rightSpec?scaleFor(rightSpec,rightValues,[plot.y+plot.height,plot.y],plugins):undefined;
+      const nodes:SceneNode[]=[{kind:'rect',id:'surface',rect:{x:0,y:0,width:config.size.width,height:config.size.height},fill:theme.surface},{kind:'rect',id:'plot:surface',rect:plot,fill:theme.plotSurface},...axesNodes(plot,theme,spec as ChartSpec<Row>,xspec,yspec,xv,yv,x,y,config.measureText,yRight&&rightSpec?{mapping:yRight,spec:rightSpec,values:rightValues}:undefined),...legendNodes(spec as ChartSpec<Row>,plot,theme,config.measureText,config.size)];
       const markNodes:SceneNode[]=[];
       const pick=new Map<string,JsonValue>();
       for(let layerIndex=0;layerIndex<spec.layers.length;layerIndex++) {
@@ -333,7 +392,7 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
           const extension=plugins.marks.get(mark.type);
           if(!extension)throw new Error(`Unregistered mark: ${mark.type}`);
           plugins.checkOptions(extension,'options' in mark ? mark.options : undefined,mark.type);
-          built=extension.factory(Object.freeze({mark:mark as MarkSpec<Row>,data:view,plot,xScale:x,yScale:y,theme}));
+          built=extension.factory(Object.freeze({mark:mark as MarkSpec<Row>,data:view,plot,xScale:x,yScale:mark.yAxis==='right'?yRight!:y,theme}));
         }else if(mark.type==='heatmap'||mark.type==='matrix'){
           const domain=heatmapDomains(mark,view);
           const xDomain=xspec.type==='band'&&xspec.domain?xspec.domain:domain.x;
@@ -342,7 +401,7 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
         }else if(isStatisticalMark(mark.type))built=statisticalNodes(mark as import('../statistics/geometry.js').StatisticalMark,view,plot,x,y,theme,layerIndex);
         else if(mark.type==='stacked-area')built=stackedAreaNodes(mark,stackedAreaRows(mark,view),plot,x,y,theme,layerIndex);
         else if(isAdvancedBar(mark.type))built=barNodes(mark as import('../bars/layout.js').AdvancedBarMark,makeBarLayout(mark as import('../bars/layout.js').AdvancedBarMark,view),plot,x,y,theme,layerIndex);
-        else built=buildMark(mark as MarkSpec<Row>,view,plot,x,y,theme,layerIndex);
+        else built=buildMark(mark as MarkSpec<Row>,view,plot,x,mark.yAxis==='right'?yRight!:y,theme,layerIndex);
         if(mark.type==='heatmap'||mark.type==='matrix'){
           markNodes.push(...built.filter(n=>n.kind==='cell-batch'));
           nodes.push(...built.filter(n=>n.kind!=='cell-batch'));
@@ -353,7 +412,7 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
       revision++;
       const frame=sceneFrame(revision,config.size,nodes,pick);
       const snapshot=Object.freeze({revision,spec:cloneFrozenJson(spec) as ChartSpec<Row>,dataRevision:sourceStore.revision,viewport:plot});
-      return Object.freeze({frame,snapshot,views:visibleViews,coordinates:Object.freeze({plot,x:Object.freeze({mapping:x,spec:xspec}),y:Object.freeze({mapping:y,spec:yspec})})});
+      return Object.freeze({frame,snapshot,views:visibleViews,coordinates:Object.freeze({plot,x:Object.freeze({mapping:x,spec:xspec}),y:Object.freeze({mapping:y,spec:yspec}),...(yRight&&rightSpec?{yRight:Object.freeze({mapping:yRight,spec:rightSpec})}:{})})});
   };
   return {
     createInteractionControllers(spec:ChartSpec,context:InteractionContext):readonly InteractionController[]{
@@ -373,11 +432,11 @@ export function createEngine(options:EngineOptions={}):GrapheoxEngine {
     },
     compile<T extends object>(spec:ChartSpec<T>,data:Readonly<Record<string,DataInput<T>>>,config:CompileOptions):ChartModel{
       if(disposed)throw new Error('GrapheoxEngine was disposed');
-      baseStore.replace(data);return compileCurrent(spec,config);
+      baseStore.replace(data);return decorateAnnotations(spec,compileCurrent(spec,config),config,plugins);
     },
     compileViews<T extends object>(spec:ChartSpec<T>,views:Readonly<Record<string,DataView>>,config:CompileOptions):ChartModel{
       if(disposed)throw new Error('GrapheoxEngine was disposed');
-      baseStore.replaceViews(views);return compileCurrent(spec,config);
+      baseStore.replaceViews(views);return decorateAnnotations(spec,compileCurrent(spec,config),config,plugins);
     },
     dispose():void {if(disposed)return;disposed=true;baseStore.clear();plugins.dispose();},
   };
@@ -388,4 +447,18 @@ function cloneFrozenJson<T>(value:T):T {
   const copy:unknown=JSON.parse(JSON.stringify(value));
   const freeze=(v:unknown):void=>{if(!v||typeof v!=='object')return;for(const child of Object.values(v))freeze(child);Object.freeze(v);};
   freeze(copy);return copy as T;
+}
+
+/** Overlay annotations only after the main scene has been compiled; also supports screen-space
+ * labels in polar and structure layouts without duplicating the chart renderer. */
+function decorateAnnotations<T extends object>(spec:ChartSpec<T>,model:ChartModel,config:CompileOptions,plugins:EnginePlugins):ChartModel {
+  if(!spec.annotations?.length)return model;
+  const special=spec.layers.some(m=>['pie','donut','radar','polar-area','radial-bar','radial-area','radial-faceted-bar','treemap','tree','sankey','timeline','candlestick','ohlc','volume'].includes(m.type));
+  if(special&&spec.annotations.some(a=>a.type==='reference-line'||('at'in a&&a.at.space==='data')||('from'in a&&(a.from.space==='data'||a.to.space==='data'))))
+    throw new TypeError('This chart family supports screen-space annotations only');
+  const theme=config.themeOverride??plugins.themes.get(spec.theme??'')??builtInThemes[spec.theme??'light'];
+  if(!theme)throw new Error('Unknown theme for annotations');
+  const nodes=annotationNodes(spec.annotations,model.coordinates,theme,config.measureText,model.frame.size,model.frame.nodes);
+  const frame=sceneFrame(model.frame.revision,model.frame.size,[...model.frame.nodes,...nodes],model.frame.pickMetadata);
+  return Object.freeze({...model,frame});
 }

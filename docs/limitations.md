@@ -1,6 +1,6 @@
-# Current limitations (alpha)
+# Current limitations
 
-Grapheox is feature-rich, but it's still a **0.1.0 prerelease**. The following boundaries are deliberate or awaiting more validation:
+Grapheox 0.2.0 adds publication features but remains a **0.x release**. The following boundaries are deliberate or awaiting more validation:
 
 - `prepareData` requires explicit paths and produces scalar snapshots. It does not infer arbitrary API schemas or convert nested objects into chart values automatically.
 - A successful `setSpec()` change redraws the chart immediately; morphing between unrelated chart families is not yet supported.

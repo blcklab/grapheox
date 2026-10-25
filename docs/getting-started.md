@@ -2,7 +2,7 @@
 
 ## Installation
 
-Install the prerelease once it is available on npm:
+Install the stable release from npm:
 
 ```bash
 npm install @blcklab/grapheox

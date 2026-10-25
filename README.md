@@ -4,13 +4,13 @@
 
 Grapheox is a TypeScript charting library for dashboards, scientific plots, financial data, and interactive visualizations. Start with one chart, layer multiple series, or explore live data. It works in vanilla JavaScript or TypeScript: **no React or Vue required**.
 
-- **38 built-in visualization families**, including line, bar, donut, radar, heatmap, candlestick, violin, Sankey, and timeline.
+- **39 built-in visualization families**, including line, bar, donut, radar, heatmap, candlestick, violin, Sankey, and timeline.
 - **SVG and Canvas** rendering with a shared, renderer-neutral engine.
 - **Live data** with bounded buffers, batching, and streaming controls.
 - **Interactive charts** with animations, zoom/pan on compatible axes, and accessible data tables.
 - **Modular, typed ESM exports** for the core, data utilities, statistics, and renderers.
 
-> Current release: `@blcklab/grapheox@0.1.0`. Grapheox is in the 0.x series; APIs may evolve before 1.0.0.
+> **Release: `@blcklab/grapheox@0.2.0`.** This version adds scientific publication figures, faceted radial bars, dual Y-axes, annotations, reusable legends, figure presets, and SVG export diagnostics. Framework adapters remain separate npm packages and must be tested against 0.2.0 independently.
 
 ## Install
 
@@ -18,7 +18,14 @@ Grapheox is a TypeScript charting library for dashboards, scientific plots, fina
 npm install @blcklab/grapheox
 ```
 
-After publication, this command installs the official `latest` version. To try the repository before publication, see **Develop locally** below.
+This installs the latest stable release from npm after the `v0.2.0` tag is published. To try the repository before publishing, see **Develop locally** below.
+
+
+## Interactive Scientific & Publication Gallery
+
+Run `npm run build && npm run demo`, then open `http://localhost:4173` and scroll to the **Scientific & Publication Gallery** at the top. New panels include faceted radial comparisons with uncertainty intervals, nutrient profiles, dual-axis uptake studies, annotated power-law regression, and a downloadable multi-panel research figure. Use the global **SVG / Canvas / Auto** controls for mounted chart comparisons; the figure composer itself exports SVG with optional browser-generated PNG. All sample values are synthetic.
+
+The original chart showcase and real-time telemetry remain below the new section. See [Scientific gallery guide](docs/scientific-gallery.md).
 
 ## Your first chart
 
@@ -76,6 +83,8 @@ Start with the **[documentation home](docs/README.md)** or jump straight to:
 - [Themes, rendering, and performance](docs/rendering.md)
 - [Interactions and accessibility](docs/interactions.md)
 - [Scientific and financial charts](docs/science-and-finance.md)
+- [Scientific publication figures](docs/scientific-figures.md)
+- [Publication presets and figure-quality checks](docs/publication-presets.md)
 - [Export and server-side SVG](docs/export.md)
 - [Plugins and extending Grapheox](docs/plugins.md)
 - [Current limitations](docs/limitations.md)
@@ -90,10 +99,22 @@ npm run check
 npm run demo
 ```
 
-Visit <http://localhost:4173> for the **45-panel chart gallery**. `npm run check` builds TypeScript, runs tests and fixtures, checks bounded streaming, verifies architecture separation, and installs the **packed npm package** into a temporary consumer. Run `npm pack --dry-run --json -w @blcklab/grapheox` to inspect exactly what npm would publish.
+Visit <http://localhost:4173> for the **chart gallery and scientific publication examples**. `npm run check` builds TypeScript, runs tests and fixtures, checks bounded streaming, verifies architecture separation, and installs the **packed npm package** into a temporary consumer. Run `npm pack --dry-run --json -w @blcklab/grapheox` to inspect exactly what npm would publish.
 
 The GitHub repository has a private workspace root and a publishable `packages/grapheox/` workspace; only the latter is published. Documentation, showcase files, tests, and `.internal/` do **not** ship with the npm package.
 
-React and Vue adapters are planned as **separately published optional packages** that depend on this independent engine.
+Framework adapters (Vue, React, Angular, Svelte, and others) are **independent packages**, not bundled with this engine. Adapter versions compatible with Grapheox 0.2.0 require separate verification.
 
 MIT licensed. Maintained by BLCKLAB. Source: <https://github.com/blcklab/grapheox>.
+
+### Scientific 4: dual Y-axes and shared publication domains
+
+Right-side Y scales are now supported on eligible Cartesian layers using `yAxis: 'right'` and `axes.yRight`. The SVG figure composer also supports `sharedDomains: {x:true, y:true}` for comparable numeric panel axes. See [scientific axis guide](docs/scientific-axes.md).
+
+### Scientific annotations and publication legends
+
+Annotation labels, equations, reference lines, arrows, and publication legends can now be configured in chart specs, while `composeSvgFigure()` supports a shared figure legend. See [Scientific annotation guide](docs/scientific-annotations.md).
+
+### Publication presets and figure diagnostics
+
+Publication presets, optional label collision avoidance, and SVG diagnostics help prepare reproducible research figures. See [publication presets](docs/publication-presets.md).

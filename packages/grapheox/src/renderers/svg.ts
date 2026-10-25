@@ -22,6 +22,10 @@ const styling=(node:SceneNode):string=>{
   if('fill' in node && node.fill) s+=` fill="${escapeText(color(node.fill))}"`;
   else s+=' fill="none"';
   if('stroke' in node && node.stroke) s+=` stroke="${escapeText(color(node.stroke))}"`;
+  if(node.kind==='path'){
+    if(node.strokeWidth!==undefined)s+=` stroke-width="${number(node.strokeWidth)}"`;
+    if(node.dash?.length)s+=` stroke-dasharray="${node.dash.map(number).join(',')}"`;
+  }
   if('opacity' in node)s+=opacity(node.opacity);
   return s;
 };
@@ -147,7 +151,10 @@ export function createSvgRenderer(options:SvgRenderOptions={}):RendererAdapter<H
           }
           const tag=node.kind==='text'?'text':node.kind==='rect'?'rect':'path';const e=elt(tag);attr(e,'data-gox-node',node.id);
           if(node.kind==='rect')for(const [k,v] of Object.entries(node.rect))attr(e,k,number(v));
-          if(node.kind==='path')attr(e,'d',node.d);
+          if(node.kind==='path'){attr(e,'d',node.d);
+            if(node.strokeWidth!==undefined)attr(e,'stroke-width',number(node.strokeWidth));
+            if(node.dash?.length)attr(e,'stroke-dasharray',node.dash.map(number).join(','));
+          }
           if(node.kind==='sector')attr(e,'d',sectorPath(node));
           if(node.kind==='polyline'){attr(e,'d',pathPoints(node.xy));attr(e,'stroke-width',number(node.lineWidth??2));attr(e,'stroke-linecap','round');attr(e,'stroke-linejoin','round');}
           if(node.kind==='point-batch')attr(e,'d',circles(node.xy,node.radius,node.radii,node.symbol));

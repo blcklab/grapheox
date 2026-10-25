@@ -1,6 +1,6 @@
 # Chart catalog
 
-There are **38 native mark families** in the current release candidate. Several styles, such as histogram and regression, can be assembled from existing marks and scientific helpers instead of introducing duplicate chart engines.
+There are **39 native mark families** in the 0.2.0 release. Several styles, such as histogram and regression, can be assembled from existing marks and scientific helpers instead of introducing duplicate chart engines.
 
 ## Everyday and business charts
 
@@ -30,6 +30,7 @@ There are **38 native mark families** in the current release candidate. Several 
 | `radar` | Several comparable scores by category |
 | `polar-area` | Circular area-encoded magnitudes |
 | `radial-bar` | Circular length-encoded magnitudes |
+| `radial-faceted-bar` | Scientific circular bar panels with grouped categories and optional uncertainty intervals |
 | `radial-area` | Directional/angular measurements |
 | `boxplot` | Quartiles, whiskers and outliers |
 | `errorbar` | Explicit uncertainty intervals |

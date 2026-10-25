@@ -1,15 +1,80 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grapheox — M10.5 Dynamic JSON & API Showcase</title>
+<title>Grapheox — Interactive Scientific & Publication Gallery</title>
+<link rel="icon" type="image/svg+xml" href="/examples/showcase/favicon.svg">
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef1f7;background:#0b0e15;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1390px;margin:0 auto;padding:50px 32px 100px}.top{display:flex;justify-content:space-between;gap:24px;align-items:start;border-bottom:1px solid #232c39;padding-bottom:29px;margin-bottom:38px}.kicker{color:#89aeff;font-weight:650;letter-spacing:.18em;font-size:11px;text-transform:uppercase}.brand{font-size:48px;margin:10px 0 4px;font-weight:680;letter-spacing:-.065em;line-height:1}.tag{color:#99a5b6;font-size:15px}.pill{border:1px solid #374055;color:#adbcd2;padding:9px 14px;border-radius:999px;font-size:12px}.stats{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap}.stat{background:#171d28;border:1px solid #273245;border-radius:12px;padding:15px 20px;min-width:190px}.stat strong{display:block;color:#f7f9ff;font-size:21px;letter-spacing:-.03em}.stat small{color:#8b97a9;font-size:11px;text-transform:uppercase;letter-spacing:.1em}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}.panel{min-width:0;border:1px solid #293243;background:#141922;border-radius:18px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:22px 26px 10px}.panel h2{font-size:17px;font-weight:640;letter-spacing:-.02em;margin:0 0 4px}.panel p{font-size:12px;color:#8492a8;margin:0}.legend{display:flex;align-items:center;gap:7px;color:#a9b8ce;font-size:12px}.dot{height:8px;width:8px;background:#83a1ff;border-radius:50%;box-shadow:0 0 14px #83a1ff77}.chart{height:290px;margin:8px 12px 14px}.panel.light{background:#fff;border-color:#e3e8f0}.panel.light h2{color:#232d43}.panel.light p{color:#7e8b9e}.panel.light .legend{color:#69788e}.foot{font-size:12px;color:#8594a9;margin-top:24px}.actions{display:flex;gap:8px}.actions button{background:#212a38;color:#e0e8f3;border:1px solid #455168;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}.actions button:hover{border-color:#91aafa}.actions button.active{background:#334968;border-color:#87a2e9;color:white}.panel.wide{grid-column:1/-1}.chart.dense{height:340px}.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}.controls p{color:#97a5b9;font-size:13px;margin:0}@media(max-width:860px){.grid{grid-template-columns:1fr}.top{flex-direction:column}.wrap{padding:28px 16px}.brand{font-size:38px}.chart{height:260px}.panel.wide{grid-column:1}}
  .livecontrols{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 26px 18px;color:#99b1cd;font-size:12px}.livecontrols button{background:#202d41;color:#d9ebff;border:1px solid #415775;border-radius:8px;padding:7px 12px;cursor:pointer}.livecontrols button:hover{border-color:#8baeff} .m4bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid #293243;background:#121825;padding:12px 14px;border-radius:12px;margin:-6px 0 20px}.m4bar p{font-size:12px;color:#a1b4d2;flex:1;margin:0}.m4bar code{color:#aec5f1}.hint{font-size:11px;color:#8190a9;margin:-7px 0 18px}
+
+/* Scientific & Publication Gallery */
+.scientific-section{margin:6px 0 42px;border-top:1px solid #2a374c;padding-top:30px;scroll-margin-top:25px}
+.scientific-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.scientific-heading h2{font-size:26px;letter-spacing:-.035em;margin:0 0 7px}
+.scientific-heading p{font-size:13px;color:#a7b5ca;max-width:740px;margin:0;line-height:1.6}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.gallery-panel{min-width:0;background:#151c28;border:1px solid #344158;border-radius:18px;overflow:hidden}
+.gallery-panel .chart{height:350px;min-height:290px}
+.gallery-panel header{padding:20px 22px 4px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.gallery-panel header h3{margin:0 0 6px;font-size:16px}
+.gallery-panel header p{margin:0;color:#a3b4c9;font-size:12px;line-height:1.5}
+.gallery-panel.wide{grid-column:1/-1}
+.gallery-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 20px}
+.gallery-actions button,.gallery-actions select,.gallery-actions label{color:#e4eaf5;background:#25324a;border:1px solid #4e6382;border-radius:8px;font-size:12px;padding:8px 11px}
+.gallery-actions button{cursor:pointer}
+.gallery-actions button:hover{background:#384e6e;border-color:#a1bdf6}
+.gallery-actions button:focus-visible,.gallery-actions select:focus-visible{outline:2px solid #b6d2ff;outline-offset:2px}
+.gallery-actions select{max-width:170px}
+.gallery-actions label{display:flex;align-items:center;gap:6px}
+.gallery-actions input{accent-color:#89aeff}
+.gallery-actions input:disabled{opacity:.45}
+.gallery-note{color:#98a9c1;font-size:12px;padding:0 20px 15px;line-height:1.5}
+.publication-image{padding:10px 18px 18px;max-height:750px;overflow:auto;background:#edf1f5;min-height:250px}
+.publication-image img{display:block;width:100%;height:auto;max-width:1250px;margin:0 auto;background:#fff;border:1px solid #d4dce8}
+.gallery-jump{color:#b6ceff;border:1px solid #425879;padding:8px 12px;border-radius:9px;text-decoration:none;font-size:12px}
+.gallery-jump:hover{text-decoration:underline}
+#publication-status{color:#b1c6e4}
+@media(max-width:860px){.gallery-grid{grid-template-columns:1fr}.gallery-panel.wide{grid-column:1}.gallery-panel .chart{height:300px}.scientific-heading h2{font-size:22px}}
 </style>
-</head><body><div class="wrap"><div class="top"><div><div class="kicker">BLCKLAB · Advanced visualization engine</div><h1 class="brand">Grapheox<span style="color:#819bf4">.</span></h1><div class="tag">Scientific precision meets elegant visualization.</div></div><div class="pill">M10.5 · Dynamic JSON & API · 0.1.0-alpha.16</div></div>
-<div class="stats"><div class="stat"><strong>38</strong><small>Built-in mark families</small></div><div class="stat"><strong>04</strong><small>Official themes</small></div><div class="stat"><strong>02</strong><small>Rendering backends</small></div></div>
+</head><body><div class="wrap"><div class="top"><div><div class="kicker">BLCKLAB · Advanced visualization engine</div><h1 class="brand">Grapheox<span style="color:#819bf4">.</span></h1><div class="tag">Scientific precision meets elegant visualization.</div></div><div class="pill">Scientific Gallery · 0.2.0</div></div>
+<div class="stats"><div class="stat"><strong>39</strong><small>Built-in mark families</small></div><div class="stat"><strong>04</strong><small>Official themes</small></div><div class="stat"><strong>02</strong><small>Rendering backends</small></div></div>
 <div class="controls"><p>Switch the same chart models between SVG and Canvas 2D. Try Auto with 12,000 points. On interactive charts, use the mouse wheel to zoom, drag to pan, and hover for a crosshair.</p><div class="actions"><button data-mode="svg">SVG</button><button data-mode="canvas">Canvas</button><button data-mode="auto" class="active">Auto</button></div></div>
 <div class="m4bar"><p>Interactive science plot · <code>Wheel</code> zoom · <code>Drag</code> pan · <code>+ / -</code> keyboard zoom · <code>Esc</code> reset</p><div class="actions"><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="reset">Reset</button><button id="animate">Animate data</button><button id="exportSvg">Export SVG</button><button id="exportPng">Export PNG</button><button id="exportCsv">Export CSV</button></div></div>
 <div class="hint" id="interactionStatus">Scientific module computes descriptive statistics, Tukey quartiles, histograms and OLS regression. Chart layers are renderer-independent. Export the scientific plot as SVG, PNG or CSV.</div>
+<section class="scientific-section" id="scientific-gallery" aria-labelledby="gallery-title">
+  <div class="scientific-heading"><div><div class="kicker">NEW · Scientific visualization</div>
+    <h2 id="gallery-title">Scientific & Publication Gallery</h2>
+    <p>Interactive radial research figures, independently scaled Y-axes, fitted curves, dynamic annotations, and publication-grade multi-panel SVG export. All measurements here are synthetic examples.</p></div>
+    <a class="gallery-jump" href="#classic-gallery">Browse all classic charts ↓</a></div>
+  <div class="gallery-actions"><button id="publication-refresh">Regenerate measurements</button>
+    <button id="publication-annotations">Annotations: on</button><span class="gallery-note" style="padding:9px 0">Change renderers above to compare SVG and Canvas.</span></div>
+  <div class="gallery-grid">
+    <article class="gallery-panel"><header><div><h3>Faceted pore measurements</h3><p>Quadrant-like radial sectors · treatment groups · error intervals</p></div></header>
+      <div class="gallery-actions"><button id="publication-radial-update">Update values</button><button id="publication-scale">Scale: independent</button></div>
+      <div class="chart" id="publication-radial"></div>
+      <div class="gallery-note">Independent radial scales are for within-group comparison, not direct absolute comparisons across properties.</div></article>
+    <article class="gallery-panel"><header><div><h3>Nutrient profiles</h3><p>Four measurement families · soil, root, stem, leaf</p></div></header>
+      <div class="chart" id="publication-nutrients"></div>
+      <div class="gallery-note">Grouped radial bars reuse the same polar core. Units and scales must be specified for real datasets.</div></article>
+    <article class="gallery-panel"><header><div><h3>Dual-axis experimental kinetics</h3><p>Removal (%) on left · capacity (mg/g) on right · threshold & arrow</p></div></header>
+      <div class="chart" id="publication-dual"></div></article>
+    <article class="gallery-panel"><header><div><h3>Power-law response with annotations</h3><p>Observed points, fitted curve, equation, R² and significance letter</p></div></header>
+      <div class="chart" id="publication-fit"></div>
+      <div class="gallery-note">Fits y = axᵇ in log space; residual assumptions matter for real scientific results.</div></article>
+    <article class="gallery-panel wide"><header><div><h3>Multi-panel publication composer</h3><p>Preset-based SVG layout, shared figure legend, panel letters, journal exports</p></div></header>
+      <div class="gallery-actions">
+        <label for="publication-preset">Preset <select id="publication-preset"><option>journal-double</option></select></label>
+        <label for="publication-view">Figure <select id="publication-view"><option value="research">4-panel research</option><option value="comparison">2-panel comparison</option></select></label>
+        <label><input id="publication-share" type="checkbox" checked disabled> Shared Y domain</label>
+        <button id="publication-export-svg">Download SVG</button>
+        <button id="publication-export-png">Download PNG</button>
+      </div>
+      <div class="publication-image"><img id="publication-preview" alt="Generated scientific publication figure containing radial, dual-axis, power-law, and seasonal comparison charts"></div>
+      <div class="gallery-note" role="status" aria-live="polite" id="publication-status">Preparing publication figure…</div>
+      <div class="gallery-note">This is an SVG figure preview, not a mounted interactive chart. Use the individual SVG/Canvas charts above for pointer interactions.</div>
+    </article>
+  </div>
+</section>
+<div class="scientific-heading" id="classic-gallery" style="margin-top:12px"><div><h2>Explore all chart types</h2><p>Our original interactive examples remain available below.</p></div><a href="#scientific-gallery" class="gallery-jump">↑ Scientific gallery</a></div>
 <div class="grid"><section class="panel"><div class="panel-head"><div><h2>Revenue performance</h2><p>Historical monthly performance</p></div><div class="legend"><span class="dot"></span>Revenue</div></div><div class="chart" id="revenue"></div></section>
 <section class="panel"><div class="panel-head"><div><h2>Signal telemetry</h2><p>Scientific waveform · millivolts</p></div><div class="legend"><span class="dot" style="background:#46d8d0"></span>Sensor A</div></div><div class="chart" id="scientific"></div></section>
 <section class="panel light"><div class="panel-head"><div><h2>Distribution by segment</h2><p>Quarterly data</p></div><div class="legend"><span class="dot" style="background:#5475e7"></span>Value</div></div><div class="chart" id="bars"></div></section>
@@ -60,6 +125,7 @@
 import {createChart,prepareData} from '../../packages/grapheox/dist/index.js';
 import {describe,boxStatistics,histogram,linearRegression,regressionLine} from '../../packages/grapheox/dist/scientific/index.js';
 import {correlationMatrix} from '../../packages/grapheox/dist/heatmap/index.js';
+import {mountScientificGallery,bindScientificGallery,disposeScientificGallery} from '/examples/showcase/scientific-gallery.js';
 const dates=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const candleRows=Array.from({length:40},(_,i)=>{
   const open=95+Math.sin(i*.38)*9+i*.55;
@@ -190,6 +256,8 @@ function mount(mode){
   ]}};
   const prepared=prepareData(apiPayload,{rows:'data.monthly',fields:{month:'period',sales:{path:'financials.sales',type:'number'},costs:{path:'financials.costs',type:'number'},profit:{path:'financials.profit',type:'number'}}});
   make('jsonchart',{type:'line',x:'month',y:'sales',data:prepared,theme:'dark',ariaLabel:'Mapped API response, structurally switchable chart'});
+  // New Scientific 6 showcase panels, all using ordinary chart handles.
+  mountScientificGallery(make);
   const start=Date.now();
   const prior=Array.from({length:120},(_,i)=>{
     const k=i/10;
@@ -210,13 +278,14 @@ function mount(mode){
       `${stats.length} buffered · ${stats.accepted} accepted · ${stats.evicted} evicted · ${livePaused?'render paused':'render active'} · ${live.renderer.toUpperCase()}`;
   },100);
   const counts={svg:charts.filter(c=>c.renderer==='svg').length,canvas:charts.filter(c=>c.renderer==='canvas').length};
-  document.getElementById('status').textContent=`M10.5 browser smoke: OK · ${charts.length} charts mounted · ${counts.svg} SVG / ${counts.canvas} Canvas · mode: ${mode}`;
+  document.getElementById('status').textContent=`Scientific 6 browser smoke: OK · ${charts.length} charts mounted · ${counts.svg} SVG / ${counts.canvas} Canvas · mode: ${mode}`;
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
   charts[1].on('viewportchange',event=>{const x=event.domains.x;document.getElementById('interactionStatus').textContent=x?`Visible scientific time: ${x[0].toFixed(2)} – ${x[1].toFixed(2)} seconds`:'Viewport changed';});
   charts[1].on('crosshairmove',event=>{const d=event.data;document.getElementById('interactionStatus').textContent=`Cursor · Time: ${Number(d.x).toFixed(2)} s · Voltage: ${Number(d.y).toFixed(2)} mV`;});
   window.grapheoxDemo=charts; window.grapheoxScientific={fit,boxRows,errorRows,histogramRows};
 }
 function showError(error){document.getElementById('status').textContent=`Browser smoke ERROR: ${error.stack}`;document.getElementById('status').style.color='salmon';console.error(error);}
+bindScientificGallery(id=>chartById.get(id),showError);
 try{mount('auto');}catch(error){showError(error);}
 document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{try{mount(button.dataset.mode);}catch(error){showError(error);}}));
 let jsonChartMode=0;
@@ -307,5 +376,5 @@ document.getElementById('exportCsv').addEventListener('click',()=>{
   try{downloadBlob(new Blob([charts[1].toCSV()],{type:'text/csv;charset=utf-8'}),'grapheox-science.csv');}
   catch(error){showError(error);}
 });
-window.addEventListener('pagehide',()=>{if(liveTimer!==null)clearInterval(liveTimer);for(const c of charts)c.destroy();});
+window.addEventListener('pagehide',()=>{if(liveTimer!==null)clearInterval(liveTimer);for(const c of charts)c.destroy();disposeScientificGallery();});
 </script></body></html>

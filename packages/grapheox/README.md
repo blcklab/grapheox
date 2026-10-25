@@ -1,14 +1,15 @@
 # Grapheox
 
+
 **Data, beautifully understood.**
 
-A framework-independent TypeScript visualization engine, with SVG/Canvas drawing, responsive themes, animation, streaming, statistical plots, complex-JSON preparation, and 38 built-in chart families.
+A framework-independent TypeScript visualization engine, with SVG/Canvas drawing, responsive themes, animation, streaming, statistical plots, complex-JSON preparation, and 39 built-in chart families.
 
 ```bash
 npm install @blcklab/grapheox
 ```
 
-Grapheox `0.1.0` is the first official release. The default install uses npm’s `latest` dist-tag once published.
+Grapheox `0.2.0` adds scientific publication figures and annotation tooling to the 0.1.0 chart engine. The default installation uses npm’s `latest` dist-tag after publication.
 
 ## Quick example
 
@@ -63,8 +64,14 @@ Choose from pie/donut, grouped and stacked bars, radar, polar, heatmap/matrix, c
 
 ## Modules
 
-`@blcklab/grapheox` includes convenience chart APIs. Other public entrypoints include `/core`, `/browser`, `/svg`, `/canvas`, `/themes`, `/data`, `/statistics`, `/scientific`, `/stream`, `/motion`, `/interactions`, `/polar`, `/bars`, `/curves`, `/areas`, `/heatmap`, `/finance`, and `/structures`.
+`@blcklab/grapheox` includes convenience chart APIs. Other public entrypoints include `/core`, `/browser`, `/svg`, `/canvas`, `/themes`, `/data`, `/statistics`, `/scientific`, `/stream`, `/motion`, `/interactions`, `/polar`, `/bars`, `/curves`, `/areas`, `/heatmap`, `/finance`, `/structures`, and `/figure`.
 
 React, Vue, and other framework adapters are **separate packages**, not dependencies of Grapheox.
 
 **Runtime:** Node.js >=22 for supported Node entrypoints; browser DOM features require a browser. **License:** MIT. [Source](https://github.com/blcklab/grapheox).
+
+### Scientific annotations and publication figures
+
+Use the JSON-safe `annotations` option for literal equations, significance letters, arrows and reference lines. Publication-style legends can be configured per Cartesian chart or across a composed SVG figure. The `@blcklab/grapheox/figure` export also supports reusable multi-panel scientific figures.
+
+Publication presets and optional automatic annotation placement are available via `@blcklab/grapheox/figure`; see the repository documentation.

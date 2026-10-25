@@ -17,6 +17,7 @@ function relevantFields<T extends object>(mark:MarkSpec<T>):readonly string[]{
   if(mark.type==='violin'||mark.type==='beeswarm')return [mark.x,mark.y];
   if(mark.type==='ridgeline')return [mark.group,mark.value];
   if(mark.type==='pie'||mark.type==='donut'||mark.type==='radar'||mark.type==='polar-area'||mark.type==='radial-bar')return [mark.category,mark.value];
+  if(mark.type==='radial-faceted-bar')return [mark.group,mark.category,...(mark.series?[mark.series]:[]),mark.value,...(mark.low?[mark.low]:[]),...(mark.high?[mark.high]:[])];
   if(mark.type==='radial-area')return [mark.angle,mark.value];
   if(mark.type==='heatmap'||mark.type==='matrix')return [mark.x,mark.y,mark.value];
   if(mark.type==='candlestick'||mark.type==='ohlc')return [mark.x,mark.open,mark.high,mark.low,mark.close];

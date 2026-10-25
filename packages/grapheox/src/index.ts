@@ -42,3 +42,14 @@ export type {Hierarchy,HierarchyNode,FlowGraph,FlowEdge,FlowNode,TimelineItem} f
 
 export {prepareData,readPath,filterRows,sortRows,projectRows,aggregateRows,joinRows,pivotRows,unpivotRows} from './data/index.js';
 export type {PrepareOptions,FieldMapping,FieldSelector,JsonPath,ValueType,AggregateOperation} from './data/index.js';
+
+export {facetedRadialChart,validateFacetedRadialMark} from './polar/faceted.js';
+export type {FacetedRadialMark} from './polar/faceted.js';
+
+export {composeSvgFigure,getPublicationPreset,publicationPresetNames,inspectPublicationSvg,assertPublicationSvg} from './figure/index.js';
+export type {FigurePanel,FigureOptions,PublicationPresetName,PublicationPreset,PublicationSvgInspection} from './figure/index.js';
+export {powerLawRegression} from './scientific/power-law.js';
+export type {PowerLawFit} from './scientific/power-law.js';
+
+export {annotationNodes,validateAnnotations,publicationLegendNodes,validateLegend} from './scientific/index.js';
+export type {ScientificAnnotation,AnnotationPoint,PublicationLegend,LegendEntry,LegendSymbol} from './scientific/index.js';

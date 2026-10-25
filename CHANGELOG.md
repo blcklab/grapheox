@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — Scientific publication visualizations
+
+This release builds on Grapheox 0.1.0 without changing the framework-independent architecture.
+
+- Add `radial-faceted-bar` with grouped circular measurements, optional intervals, and per-facet or shared radial scales.
+- Add the independent `/figure` export for multi-panel SVG composition, shared compatible numeric domains, and panel labels.
+- Add `powerLawRegression()` for power-law fitting with documented log-space assumptions.
+- Support independent right-side Y axes on compatible Cartesian layers, including zoom/pan and data-coordinate conversion.
+- Add declarative scientific annotations, equations as literal text, significance labels, arrows, and reference lines.
+- Add customizable chart and shared figure legends, publication presets, optional collision-aware label placement, and SVG quality diagnostics.
+- Add an interactive Scientific & Publication Gallery, figure examples, and an HTTP regression test for demo module loading.
+- Preserve existing M0–M10.5 chart, streaming, export, and interaction APIs, with added regression coverage.
+
+**Scope:** Publication presets are starting points, not guarantees of a particular journal's requirements. Framework adapters are released independently and must be verified against Grapheox 0.2.0.
+
 ## 0.1.0 — First official release
 
 Grapheox is a framework-agnostic TypeScript visualization engine. This first 0.x release includes:
