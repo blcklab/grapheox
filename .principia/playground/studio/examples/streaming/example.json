@@ -1,0 +1,8 @@
+{
+  "description": "A bounded synthetic signal stream with pause, resume and adjustable amplitude.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 780
+  },
+  "autoRun": true
+}

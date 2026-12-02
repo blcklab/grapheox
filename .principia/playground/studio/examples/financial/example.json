@@ -1,0 +1,8 @@
+{
+  "description": "Inspect synthetic OHLC prices. No market feed or trading recommendations.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 780
+  },
+  "autoRun": true
+}

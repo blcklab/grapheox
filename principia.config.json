@@ -1,0 +1,16 @@
+{
+  "title": "Grapheox",
+  "description": "Interactive charts, scientific plots and live data.",
+  "project": {
+    "label": "blcklab/grapheox",
+    "url": "https://github.com/blcklab/grapheox"
+  },
+  "ref": "master",
+  "content": {
+    "root": "."
+  },
+  "entry": "README.md",
+  "playground": {
+    "manifest": ".principia/playground.json"
+  }
+}

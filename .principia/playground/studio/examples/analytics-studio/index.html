@@ -1,0 +1,20 @@
+<main class="lab">
+  <header>
+    <div class="kicker">BLCKLAB / GRAPHEOX / 0.2.0</div>
+    <h1>Analytics Studio</h1>
+    <p>Explore synthetic observatory data with native SVG and Canvas charts.</p>
+  </header>
+  <div class="metrics">
+    <div class="metric"><small>Observations</small><strong id="grapheox-total">—</strong></div>
+    <div class="metric"><small>Peak signal</small><strong id="grapheox-peak">—</strong></div>
+    <div class="metric"><small>Mean signal</small><strong id="grapheox-mean">—</strong></div>
+  </div>
+  <div class="controls"><label>Chart<select id="grapheox-chart"><option value="line">line</option><option value="spline">spline</option><option value="grouped-bar">grouped-bar</option><option value="stacked-bar">stacked-bar</option><option value="bar">bar</option><option value="area">area</option></select></label><label>Theme<select id="grapheox-theme"><option value="dark">dark</option><option value="light">light</option><option value="scientific">scientific</option><option value="minimal">minimal</option></select></label><label>Renderer<select id="grapheox-renderer"><option value="svg">svg</option><option value="canvas">canvas</option><option value="auto">auto</option></select></label><button id="grapheox-refresh">New dataset</button></div>
+  <div class="chart-grid">
+    <section class="panel"><h2>Signal history</h2><div id="grapheox-plot" class="chart"></div></section>
+    <section class="panel"><h2>Instrument share</h2><div id="grapheox-share" class="chart"></div></section>
+  </div>
+  <p>Simulated measurements for demonstration; not live instrument data.</p>
+  <p id="grapheox-status" class="status" aria-live="polite"></p>
+  <footer>Grapheox · Public API · Local demonstration</footer>
+</main>

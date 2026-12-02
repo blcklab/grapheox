@@ -1,0 +1,8 @@
+{
+  "description": "Explore synthetic observatory data with native SVG and Canvas charts.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 850
+  },
+  "autoRun": true
+}

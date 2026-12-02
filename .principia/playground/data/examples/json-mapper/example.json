@@ -1,0 +1,8 @@
+{
+  "description": "Convert editable nested JSON into chart rows and inspect the SVG or CSV output.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 900
+  },
+  "autoRun": true
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Compose independent chart panels into a real SVG figure; inspect its source.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 900
+  },
+  "autoRun": true
+}

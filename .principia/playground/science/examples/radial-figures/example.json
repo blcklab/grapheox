@@ -1,0 +1,8 @@
+{
+  "description": "Compare grouped synthetic measurements and explicitly supplied uncertainty bounds.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 850
+  },
+  "autoRun": true
+}

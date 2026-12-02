@@ -1,0 +1,12 @@
+<main class="lab">
+  <header>
+    <div class="kicker">BLCKLAB / GRAPHEOX / 0.2.0</div>
+    <h1>Power-law Laboratory</h1>
+    <p>Fit positive synthetic measurements with the actual scientific regression helper.</p>
+  </header>
+  <div class="controls"><label>Exponent<input id="grapheox-exponent" type="range" min="20" max="180" value="85" /></label><label>Noise<input id="grapheox-noise" type="range" min="0" max="35" value="10" /></label></div>
+  <div class="panel"><div id="grapheox-plot" class="chart tall"></div></div>
+  <div class="metrics"><div class="metric"><small>Log-space R²</small><strong id="grapheox-r2">—</strong></div><div class="metric"><small>Original-space R²</small><strong id="grapheox-original">—</strong></div></div>
+  <p id="grapheox-status" class="status" aria-live="polite"></p>
+  <footer>Grapheox · Public API · Local demonstration</footer>
+</main>

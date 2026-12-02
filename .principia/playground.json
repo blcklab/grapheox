@@ -1,0 +1,146 @@
+{
+  "title": "Grapheox Playground",
+  "description": "Interactive charts, scientific plots and live data.",
+  "defaultPlugin": "studio",
+  "plugins": [
+    {
+      "id": "studio",
+      "label": "Visualization Studio",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/grapheox",
+        "version": "0.2.0",
+        "path": "dist/index.js"
+      },
+      "examplesRoot": ".principia/playground/studio/examples",
+      "examples": [
+        {
+          "id": "analytics-studio",
+          "label": "Analytics Studio",
+          "description": "Explore synthetic observatory data with native SVG and Canvas charts.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 850
+          }
+        },
+        {
+          "id": "streaming",
+          "label": "Telemetry Observatory",
+          "description": "A bounded synthetic signal stream with pause, resume and adjustable amplitude.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 780
+          }
+        },
+        {
+          "id": "financial",
+          "label": "Financial Observatory",
+          "description": "Inspect synthetic OHLC prices. No market feed or trading recommendations.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 780
+          }
+        }
+      ],
+      "defaultExample": "analytics-studio"
+    },
+    {
+      "id": "science",
+      "label": "Scientific Figures",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/grapheox",
+        "version": "0.2.0",
+        "path": "dist/index.js"
+      },
+      "examplesRoot": ".principia/playground/science/examples",
+      "examples": [
+        {
+          "id": "radial-figures",
+          "label": "Radial Research Studio",
+          "description": "Compare grouped synthetic measurements and explicitly supplied uncertainty bounds.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 850
+          }
+        },
+        {
+          "id": "regression",
+          "label": "Power-law Laboratory",
+          "description": "Fit positive synthetic measurements with the actual scientific regression helper.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 780
+          }
+        },
+        {
+          "id": "publication",
+          "label": "Publication Composer",
+          "description": "Compose independent chart panels into a real SVG figure; inspect its source.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 900
+          }
+        }
+      ],
+      "imports": [
+        {
+          "id": "figure",
+          "asset": {
+            "provider": "jsdelivr-npm",
+            "package": "@blcklab/grapheox",
+            "version": "0.2.0",
+            "path": "dist/figure/index.js"
+          }
+        },
+        {
+          "id": "science",
+          "asset": {
+            "provider": "jsdelivr-npm",
+            "package": "@blcklab/grapheox",
+            "version": "0.2.0",
+            "path": "dist/scientific/index.js"
+          }
+        }
+      ],
+      "defaultExample": "radial-figures"
+    },
+    {
+      "id": "data",
+      "label": "Data & Export",
+      "adapter": "dom",
+      "asset": {
+        "provider": "jsdelivr-npm",
+        "package": "@blcklab/grapheox",
+        "version": "0.2.0",
+        "path": "dist/index.js"
+      },
+      "examplesRoot": ".principia/playground/data/examples",
+      "examples": [
+        {
+          "id": "json-mapper",
+          "label": "Data Mapping & Export",
+          "description": "Convert editable nested JSON into chart rows and inspect the SVG or CSV output.",
+          "viewport": {
+            "preset": "responsive",
+            "height": 900
+          }
+        }
+      ],
+      "imports": [
+        {
+          "id": "data",
+          "asset": {
+            "provider": "jsdelivr-npm",
+            "package": "@blcklab/grapheox",
+            "version": "0.2.0",
+            "path": "dist/data/index.js"
+          }
+        }
+      ],
+      "defaultExample": "json-mapper"
+    }
+  ]
+}

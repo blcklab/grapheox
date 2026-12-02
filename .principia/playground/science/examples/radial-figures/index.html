@@ -1,0 +1,12 @@
+<main class="lab">
+  <header>
+    <div class="kicker">BLCKLAB / GRAPHEOX / 0.2.0</div>
+    <h1>Radial Research Studio</h1>
+    <p>Compare grouped synthetic measurements and explicitly supplied uncertainty bounds.</p>
+  </header>
+  <div class="controls"><label>Scale<select id="grapheox-scale"><option>independent</option><option>shared</option></select></label><label>Inner radius<input id="grapheox-radius" type="range" min="10" max="45" value="23" /></label><label>Gap angle<input id="grapheox-gap" type="range" min="1" max="10" value="5" /></label></div>
+  <section class="panel"><div id="grapheox-plot" class="chart tall"></div></section>
+  <p>Intervals are supplied synthetic bounds. Independent scales support comparisons within, not across, groups.</p>
+  <p id="grapheox-status" class="status" aria-live="polite"></p>
+  <footer>Grapheox · Public API · Local demonstration</footer>
+</main>

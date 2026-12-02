@@ -1,0 +1,8 @@
+{
+  "description": "Fit positive synthetic measurements with the actual scientific regression helper.",
+  "viewport": {
+    "preset": "responsive",
+    "height": 780
+  },
+  "autoRun": true
+}

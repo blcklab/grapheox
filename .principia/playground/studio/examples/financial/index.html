@@ -1,0 +1,12 @@
+<main class="lab">
+  <header>
+    <div class="kicker">BLCKLAB / GRAPHEOX / 0.2.0</div>
+    <h1>Financial Observatory</h1>
+    <p>Inspect synthetic OHLC prices. No market feed or trading recommendations.</p>
+  </header>
+  <div class="controls"><label>Chart<select id="grapheox-chart"><option value="candlestick">candlestick</option><option value="ohlc">ohlc</option></select></label><label>Theme<select id="grapheox-theme"><option value="dark">dark</option><option value="light">light</option><option value="scientific">scientific</option></select></label><button id="grapheox-next">Next session</button></div>
+  <section class="panel"><div id="grapheox-plot" class="chart tall"></div></section>
+  <div class="metrics"><div class="metric"><small>Last close</small><strong id="grapheox-close">—</strong></div><div class="metric"><small>Sessions</small><strong id="grapheox-count">—</strong></div></div>
+  <p id="grapheox-status" class="status" aria-live="polite"></p>
+  <footer>Grapheox · Public API · Local demonstration</footer>
+</main>

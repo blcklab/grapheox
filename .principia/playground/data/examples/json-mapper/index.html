@@ -1,0 +1,12 @@
+<main class="lab">
+  <header>
+    <div class="kicker">BLCKLAB / GRAPHEOX / 0.2.0</div>
+    <h1>Data Mapping & Export</h1>
+    <p>Convert editable nested JSON into chart rows and inspect the SVG or CSV output.</p>
+  </header>
+  <div class="split"><section class="panel"><h2>Nested JSON</h2><textarea id="grapheox-json" rows="12"></textarea><button id="grapheox-apply" class="primary">Apply data</button></section><section class="panel"><h2>Mapped rows</h2><pre id="grapheox-rows"></pre></section></div>
+  <div class="panel"><div id="grapheox-plot" class="chart"></div></div>
+  <div class="controls"><button id="grapheox-svg">Inspect SVG</button><button id="grapheox-csv">Inspect CSV</button></div><textarea id="grapheox-export" readonly rows="5"></textarea>
+  <p id="grapheox-status" class="status" aria-live="polite"></p>
+  <footer>Grapheox · Public API · Local demonstration</footer>
+</main>
