@@ -1,25 +1,31 @@
 # Working with data
 
-Grapheox accepts row objects, column-oriented collections, and typed arrays through its core data contracts. Simple rows are easiest for most apps:
+Start with an array of records. The chart's `x` and `y` options tell Grapheox which fields to read.
 
 ```ts
-const rows = [{ month: 'Jan', sales: 120 }, { month: 'Feb', sales: 180 }];
+const rows = [
+  { month: 'Jan', sales: 120 },
+  { month: 'Feb', sales: 180 },
+];
 ```
 
-## Nested REST/JSON responses
+## Read a nested API response
 
-You don't have to flatten every API result yourself. Map just the fields you need with `prepareData()`:
+Use `prepareData()` to pick fields and convert values before plotting.
 
 ```ts
 import { prepareData } from '@blcklab/grapheox/data';
 
-const response = { data: { monthly: [
-  { month: 'Jan', metrics: { sales: '120' }, seen: '2026-01-01T00:00:00Z' },
-  { month: 'Feb', metrics: { sales: '180' }, seen: '2026-02-01T00:00:00Z' },
-] } };
+const response = {
+  data: {
+    monthly: [
+      { month: 'Jan', metrics: { sales: '120' }, seen: '2026-01-01T00:00:00Z' },
+      { month: 'Feb', metrics: { sales: '180' }, seen: '2026-02-01T00:00:00Z' },
+    ],
+  },
+};
 
 const rows = prepareData(response, {
-  dataId: 'monthly',
   rows: 'data.monthly',
   fields: {
     month: 'month',
@@ -29,24 +35,22 @@ const rows = prepareData(response, {
 });
 ```
 
-`rows` selects an array. Each `fields` entry names the output field and its source path. Numeric strings require an explicit `number` conversion. `date-ms` accepts ISO timestamps with explicit time zones and returns epoch milliseconds. Paths may also be arrays for keys that contain dots or for numeric array indices.
+`rows` points to the array. Each entry in `fields` names a column in the output and tells Grapheox where to find its value. Use `type: 'number'` for numeric strings and `type: 'date-ms'` to turn ISO timestamps with a time zone into milliseconds since the Unix epoch. Use an array path such as `['daily.results', 0, 'total']` for keys that contain dots or for array indices.
 
-For safety, this mapper rejects prototype-sensitive paths, inherited properties, accessors, invalid numeric values, and nested values mapped directly into scalar fields. It does not run JavaScript embedded in a response.
+The mapper copies scalar values from the input. Use `required: true` to reject a missing path, or set `default` to fill missing values. Missing optional fields default to `null`.
 
-## Transformations
+## Filter, group, or reshape rows
 
-Import independent data helpers through `@blcklab/grapheox/data`:
+Import these helpers from `@blcklab/grapheox/data`.
 
-| Helper | Use it when |
+| Helper | What it does |
 | --- | --- |
-| `filterRows` | Keep matching rows |
-| `sortRows` | Put rows in a predictable order |
-| `projectRows` | Select fields for a chart |
-| `aggregateRows` | Group rows and calculate count/sum/mean/min/max |
+| `filterRows` | Keep rows that match a condition |
+| `sortRows` | Order rows by selected fields |
+| `projectRows` | Select fields |
+| `aggregateRows` | Group rows and compute counts, sums, means, or extremes |
 | `joinRows` | Combine datasets by a shared key |
-| `pivotRows` / `unpivotRows` | Switch between wide and long data formats |
-
-Example: group revenue by region:
+| `pivotRows` / `unpivotRows` | Switch between wide and long formats |
 
 ```ts
 import { aggregateRows } from '@blcklab/grapheox/data';
@@ -62,6 +66,4 @@ const totals = aggregateRows(
 );
 ```
 
-The data preparation helpers produce owned scalar row snapshots; they are not a zero-copy solution for massive datasets. For large numeric sources, use the columnar/typed-array or bounded streaming paths.
-
-For multiple datasets in one chart, the composable `layers` API can reference named `dataId`s. Data-transform plugins can be applied at compilation time when registered explicitly by your application.
+For large numeric datasets, Grapheox also accepts column data backed by typed arrays. To plot several datasets together, pass a named data object and set a `dataId` on each layer. [Layering charts](plugins.md#combine-chart-layers)

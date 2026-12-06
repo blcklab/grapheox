@@ -1,16 +1,10 @@
-# Current limitations
+# Chart behavior and limits
 
-Grapheox 0.2.0 adds publication features but remains a **0.x release**. The following boundaries are deliberate or awaiting more validation:
+- `setSpec()` redraws immediately when switching chart types. Data updates can animate on supported chart types. [Updating charts](dynamic.md)
+- `renderer: 'auto'` picks a renderer when the chart mounts. Create a new chart to choose again. [Renderers and themes](rendering.md)
+- Streaming keeps a bounded window of rows and recompiles that window on each visible frame. [Live data](dynamic.md#stream-live-measurements)
+- Zoom and pan are available on compatible Cartesian axes. Specialized chart types may use their own layout and interactions. [Interactions](interactions.md)
+- Sankey data must describe a directed acyclic graph. Link selection uses the midpoint. Tree data must describe valid parent-child relationships.
+- Timelines plot numeric start and end values. Convert dates to numbers before charting.
 
-- `prepareData` requires explicit paths and produces scalar snapshots. It does not infer arbitrary API schemas or convert nested objects into chart values automatically.
-- A successful `setSpec()` change redraws the chart immediately; morphing between unrelated chart families is not yet supported.
-- `renderer: 'auto'` selects a backend once at mount. It does not switch when streaming density increases.
-- Streaming ingestion is incremental and memory bounded, but visual frames still recompile the visible window. It is not incremental GPU rendering.
-- Cartesian zoom/pan do not apply to every polar, matrix or structural chart.
-- Sankey currently requires a directed acyclic graph and performs midpoint-based link picking. Node trees require valid parent-child data.
-- Timeline positions are numeric intervals, not automatically locale/time-zone-aware calendar objects.
-- Some chart families have specialized layouts and cannot be freely mixed in one Cartesian plot.
-- Browser-rendered output, screen reader behaviors, high-FPS streaming and platform-specific details require testing on supported browsers and devices. Simulated DOM tests and Node benchmarks are not substitutes.
-- React and Vue integrations are planned but are **not bundled** with the core.
-
-Please report reproducible issues with a minimal dataset and chart specification, browser and Node versions (where applicable), renderer choice, and expected result.
+When reporting a problem, include a small dataset, chart spec, renderer, and the browser or Node.js version. [Report an issue](https://github.com/blcklab/grapheox/issues)

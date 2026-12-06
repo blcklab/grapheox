@@ -1,26 +1,18 @@
 # Updating charts and live data
 
-Charts are **instances**, not one-shot images. Keep the instance and update what changes.
+## Replace rows or change the chart type
 
-## Replace values
+Keep the chart instance and call an update method when your data or settings change.
 
 ```ts
 chart.setData(newRows);
 chart.setTheme('dark');
+chart.setSpec({ type: 'bar', x: 'month', y: 'sales' });
 ```
 
-`setData()` updates the existing chart and supports data-transition animation where that chart family allows it. You don't need to recreate the container.
+`setData()` can animate changes on supported chart types. `setSpec()` preserves the chart element and event subscriptions. A valid spec redraws immediately and resets the affected view domains. An invalid spec leaves the current chart in place.
 
-## Change chart type or series
-
-```ts
-chart.setSpec({ type: 'bar', x: 'month', y: 'revenue' });
-chart.setSpec({ type: 'line', x: 'month', series: ['revenue', 'profit'] });
-```
-
-The mounted drawing surface and chart subscriptions are preserved. Invalid specifications are rejected without replacing the previous chart. Successful structural changes redraw immediately and reset the affected view domains; **smooth cross-type morphing is not yet implemented**.
-
-## Change everything together
+Use `update()` to change the spec, data, and theme together.
 
 ```ts
 chart.update({
@@ -32,24 +24,27 @@ chart.update({
 
 ## Stream live measurements
 
-Turn streaming on when you create the chart:
+Set `streaming` when you create the chart, then pass in a row or a batch as data arrives.
 
 ```ts
-const chart = createChart('#sensor', {
-  type: 'line', x: 'time', y: 'value', data: [],
+import { createChart } from '@blcklab/grapheox';
+
+const chart = createChart<{ time: number; value: number }>('#sensor', {
+  type: 'line',
+  x: 'time',
+  y: 'value',
+  data: [],
   renderer: 'canvas',
-  streaming: { maxPoints: 2000, timeField: 'time', windowMs: 60000, maxFPS: 30 },
+  streaming: { maxPoints: 2000, timeField: 'time', windowMs: 60_000, maxFPS: 30 },
 });
 
 chart.appendData({ time: Date.now(), value: 27.3 });
-chart.appendBatch([{ time: Date.now(), value: 27.5 }]);
-chart.pauseStream();
-chart.resumeStream();
-chart.destroy();
+chart.appendBatch([
+  { time: Date.now(), value: 27.5 },
+  { time: Date.now() + 1000, value: 27.6 },
+]);
 ```
 
-Streaming uses a bounded ring buffer and coalesces redraw requests. **Ingestion is incremental; each visible frame still compiles the retained window.** Your application owns WebSockets, workers and network connections; close them when finished.
+This example keeps up to 2,000 points within one minute of the newest timestamp and limits redraws to 30 frames per second. Grapheox stores incoming rows in a bounded buffer and redraws the retained window. Use `pauseStream()` and `resumeStream()` to control the stream.
 
-## Life cycle
-
-Call `destroy()` on unmount. For browser resize, Grapheox can observe its container; explicit `resize()` is also available. Don't keep interacting with an instance after destruction.
+Call `chart.destroy()` when you remove the chart. Close any WebSockets or other connections your app opened.

@@ -1,30 +1,29 @@
 # Interactions and accessibility
 
-## Inspecting data
-
-Enable compatible interactions in the chart specification:
+## Add zoom and point selection
 
 ```ts
+import { createChart } from '@blcklab/grapheox';
+
 const chart = createChart('#chart', {
-  type: 'line', x: 'time', y: 'temperature', data: observations,
+  type: 'line',
+  x: 'time',
+  y: 'temperature',
+  data: observations,
   interactions: { zoom: true, pan: true, crosshair: true },
   ariaLabel: 'Temperature over time',
   accessibility: { table: true, maxRows: 40 },
 });
 
 chart.on('pointactivate', ({ hit }) => {
-  console.log('Original data row:', hit.datumIndex);
+  console.log('Original data row', hit.datumIndex);
 });
 ```
 
-Pointer-based selection is normalized across SVG and Canvas and preserves original row indices where the chart family supports precise selection. Zoom/pan work on supported Cartesian scales; donut and polar charts have their own selection behavior.
+SVG and Canvas support point selection. On charts with precise picking, `datumIndex` identifies the original row. Zoom and pan work on supported Cartesian scales. Donut and polar charts have their own selection behavior.
 
-## Keyboard and reduced motion
+## Support keyboard and screen-reader use
 
-The browser controller offers keyboard zoom/pan/reset on applicable charts, and animations respect reduced-motion preferences. Give every meaningful chart a clear title or `ariaLabel` and use high-contrast palettes when possible.
+Give each chart a clear title or `ariaLabel`. On compatible charts, users can zoom, pan, and reset with the keyboard. Chart animations follow reduced-motion preferences.
 
-## Accessible table
-
-An optional HTML table exposes a bounded subset of the data behind the rendered figure. The table and CSV representation are useful alternatives when a visual shape alone does not communicate all values. Large live streams expose retained rather than already evicted rows.
-
-Automated tests can't replace real assistive-technology checks. Before public deployment, verify keyboard paths and screen-reader output in the browsers you support.
+Charts mounted in an HTML container include an accessible data table by default. Set `accessibility.maxRows` to cap its size. For live charts, the table shows a subset of the rows still in the buffer. You can also export the chart's table data. [Exporting a chart](export.md)

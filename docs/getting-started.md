@@ -1,68 +1,58 @@
 # Getting started
 
-## Installation
+## Install
 
-Install the stable release from npm:
-
-```bash
+```sh
 npm install @blcklab/grapheox
 ```
 
-Grapheox works without React, Vue, or any other UI framework.
+Use these examples in a browser project that resolves npm imports. Grapheox works with JavaScript and TypeScript.
 
 ## Draw a line chart
 
-Add a container to your page:
+Add a container to your page.
 
 ```html
-<div id="chart" style="height: 360px"></div>
+<div id="chart"></div>
 ```
 
-Then create the chart after the element has mounted:
+Run this code after the element is on the page.
 
 ```ts
 import { createChart } from '@blcklab/grapheox';
 
 const chart = createChart('#chart', {
   type: 'line',
-  x: 'date',
+  x: 'day',
   y: 'orders',
   data: [
-    { date: 'Mon', orders: 24 },
-    { date: 'Tue', orders: 36 },
-    { date: 'Wed', orders: 29 },
+    { day: 'Mon', orders: 24 },
+    { day: 'Tue', orders: 36 },
+    { day: 'Wed', orders: 29 },
   ],
-  theme: 'auto',
-  renderer: 'auto',
 });
 ```
 
-A single chart instance owns its browser listeners and rendering surface. Call `chart.destroy()` when the chart is no longer needed.
+The `x` and `y` options name fields in each data row. Replace the rows with `chart.setData(rows)`. Call `chart.destroy()` when you remove the chart.
 
-## Three lines without extra setup
+## Draw several lines
 
-Provide several fields to `series` instead of a single `y`:
+Use `series` for several Y fields that share the same X field.
 
 ```ts
-const chart = createChart('#chart', {
-  type: 'line', x: 'month',
-  series: ['sales', 'costs', 'profit'],
+const sales = createChart('#chart', {
+  type: 'line',
+  x: 'month',
+  series: ['online', 'retail'],
   data: [
-    { month: 'Jan', sales: 120, costs: 80, profit: 40 },
-    { month: 'Feb', sales: 180, costs: 92, profit: 88 },
+    { month: 'Jan', online: 120, retail: 80 },
+    { month: 'Feb', online: 180, retail: 92 },
   ],
 });
-
-chart.setData(nextRows);
 ```
 
-For individually controlled layers, use `layers: [{ id: 'sales', type: 'line', x: 'month', y: 'sales' }, ...]` instead.
+Use this example in place of the first one. Use `layers` when you want to mix chart styles, customize each series, or plot different datasets. [Layering charts](plugins.md#combine-chart-layers)
 
-## Next steps
-
-- [Chart catalog](chart-types.md) to choose a chart.
-- [Working with data](data.md) if your API responds with nested JSON.
-- [Dynamic charts](dynamic.md) for live data and chart-type switching.
-- [Rendering and themes](rendering.md) for SVG/Canvas and colors.
-
-To develop Grapheox itself, run `npm ci`, `npm run check`, and `npm run demo` at the repository root.
+- Find a chart for your data. [Chart catalog](chart-types.md)
+- Pull values from an API response. [Working with data](data.md)
+- Change the chart type or stream new rows. [Updating charts and live data](dynamic.md)

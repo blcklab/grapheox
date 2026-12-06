@@ -1,10 +1,8 @@
 # Scientific publication figures
 
-Grapheox can now draw **faceted radial bar charts** (circular sectors containing grouped measurements), fit power-law curves, and assemble existing plots into multi-panel SVG figures. These capabilities are included in Grapheox **0.2.0 and newer**.
+## Compare measurements with faceted radial bars
 
-## When to use faceted radial bars
-
-Use them when measurements have multiple meaningful facets (for example soil properties, treatment groups, nutrients), and the circular arrangement genuinely helps comparison. Ordinary Cartesian grouped bars are usually easier to read. Never use circular bar *area* to claim the magnitude; the new mark encodes magnitude using **radial bar length**. Independent group scales aid within-group comparisons but not absolute comparisons between groups.
+A faceted radial bar chart groups measurements into sectors. Bar length represents the value. Use a shared scale to compare values across sectors, or an independent scale to compare bars within each sector.
 
 ```ts
 import { createChart } from '@blcklab/grapheox';
@@ -12,63 +10,75 @@ import { createChart } from '@blcklab/grapheox';
 const chart = createChart('#research', {
   type: 'radial-faceted-bar',
   data: [
-    { metric:'Porosity', depth:'0–5 cm', treatment:'MP', value:35, low:32, high:38 },
-    { metric:'Porosity', depth:'0–5 cm', treatment:'NT', value:28, low:26, high:30 },
-    { metric:'Connectivity', depth:'0–5 cm', treatment:'MP', value:2.8, low:2.4, high:3.1 },
+    { metric: 'Porosity', depth: '0-5 cm', treatment: 'A', value: 35, low: 32, high: 38 },
+    { metric: 'Porosity', depth: '0-5 cm', treatment: 'B', value: 28, low: 26, high: 30 },
+    { metric: 'Connectivity', depth: '0-5 cm', treatment: 'A', value: 2.8, low: 2.4, high: 3.1 },
   ],
-  group: 'metric', category: 'depth', series: 'treatment', value: 'value',
-  low: 'low', high: 'high', scaleMode: 'independent',
-  innerRadius: 0.23, gapAngle: 5, centerLabel: 'Soil properties',
-  theme: 'scientific', renderer: 'auto',
+  group: 'metric',
+  category: 'depth',
+  series: 'treatment',
+  value: 'value',
+  low: 'low',
+  high: 'high',
+  scaleMode: 'independent',
+  centerLabel: 'Soil properties',
+  theme: 'scientific',
 });
-
-chart.setData(updatedMeasurements); // redraws without remounting
-chart.destroy();
 ```
 
-Every observation occupies one unique combination of `group + category + series`. Missing values are skipped; invalid values, duplicate keys, and reversed intervals raise an error. If supplied, `low` and `high` must be supplied together and must satisfy `0 <= low <= value <= high`. They are *displayed* intervals: the library does not infer whether they represent SD, SEM, or a confidence interval.
+Each group, category, and series combination must be unique. Grapheox skips missing values. If you include uncertainty bounds, provide both and keep them in the order `0 <= low <= value <= high`. Describe what the intervals represent in the caption.
 
-### Relevant options
+| Option | What it controls |
+| --- | --- |
+| `scaleMode` | `independent` (default) gives each sector its own scale; `shared` uses one scale |
+| `maxValue` | Sets the same explicit maximum for every sector |
+| `colorBy` | Colors bars by series, category, or group |
+| `startAngle`, `gapAngle`, `innerRadius` | Set rotation, spacing, and the size of the center opening |
+| `showGrid`, `showCategoryLabels`, `centerLabel`, `valueUnit` | Control labels and grid lines |
 
-- `scaleMode: 'independent' | 'shared'`: independent by default, or one common radial scale for all groups.
-- `maxValue`: an explicit maximum for all groups (overrides automatic range inference).
-- `colorBy: 'series' | 'category' | 'group'`: choose the color encoding.
-- `startAngle`, `gapAngle`, `innerRadius`: control the radial layout.
-- `showGrid`, `showCategoryLabels: 'auto' | true | false`, `centerLabel`, `valueUnit`: presentation.
-- `legend: false` is available through the normal chart options.
+Set `legend: false` to hide the default legend. Dense charts may hide long category labels. The underlying rows are still available in the chart's table and CSV export.
 
-Long category labels are automatically suppressed in dense charts; the original data remain available through chart interactions and accessible table/CSV. In scientific figures, include clear scale labels and describe intervals and units in the caption.
+## Combine charts into one SVG
 
-## Combine charts into a multi-panel figure
-
-`composeSvgFigure` is a **headless** SVG composition helper. Each panel uses the existing Grapheox engine and can have a different chart type, axis scale, and dataset.
+Use `composeSvgFigure()` from `@blcklab/grapheox/figure` in Node.js or in a browser. Each panel takes a chart spec with `layers` and its own data. The result is a single SVG string.
 
 ```ts
 import { composeSvgFigure } from '@blcklab/grapheox/figure';
 
 const svg = composeSvgFigure([
-  { title: '(a) Porosity', spec: radialSpec, data: radialMeasurements },
-  { title: '(b) Regression', spec: regressionSpec, data: { main: points, fit: fittedLine } },
-  { title: '(c) Live experiment snapshot', spec: signalSpec, data: readings },
-], { title: 'Study results', columns: 2, panelWidth: 650, panelHeight: 460 });
+  {
+    panelLabel: 'A',
+    title: 'Control',
+    spec: { layers: [{ id: 'control', type: 'line', x: 'time', y: 'value' }] },
+    data: [{ time: 0, value: 2 }, { time: 5, value: 3 }],
+  },
+  {
+    panelLabel: 'B',
+    title: 'Treatment',
+    spec: { layers: [{ id: 'treatment', type: 'line', x: 'time', y: 'value' }] },
+    data: [{ time: 0, value: 2 }, { time: 5, value: 7 }],
+  },
+], {
+  columns: 2,
+  sharedDomains: { x: true, y: true },
+});
 ```
 
-Each panel has an independent scale; they do **not** share domains or secondary axes. Figure composition currently exports SVG only. For browser interactivity, mount normal `createChart` instances; the compositor itself is not an interactive controller.
+Panels use independent scales by default. Use `sharedDomains` to give comparable panels the same range. [Shared panel domains](scientific-axes.md#shared-panel-domains)
 
-## Power-law regression
+## Fit a power law
 
-The optional scientific helper `powerLawRegression()` fits `y = a*x^b` via ordinary least squares in logarithmic space. It requires strictly positive x/y values. This method implicitly treats errors as multiplicative; it is **not a general nonlinear least-squares optimizer**. Report whether you use its `rSquaredLog` or `rSquaredOriginal`, because they measure different residual spaces.
+`powerLawRegression()` fits `y = a * x^b` using ordinary least squares in log space. All X and Y values must be positive. Report which space your R? uses when sharing results (`rSquaredLog` or `rSquaredOriginal`).
 
 ```ts
 import { powerLawRegression } from '@blcklab/grapheox/scientific';
-const fit = powerLawRegression([{x:1,y:3.7},{x:2,y:4.88},{x:3,y:5.75}]);
-const fittedLine = fit.sample(1,3,50); // use in an ordinary line layer
+
+const fit = powerLawRegression([
+  { x: 1, y: 3.7 },
+  { x: 2, y: 4.88 },
+  { x: 3, y: 5.75 },
+]);
+const fittedLine = fit.sample(1, 3, 50);
 ```
 
-## Related chart foundations already in Grapheox 0.1.0
-
-For multi-symbol scatter comparisons, compose multiple `scatter` layers with separate symbols and colors. For multi-line experimental plots, use `series` or separate line layers, optionally combined with `errorbar` or `band` layers. Existing scientific utilities include linear regression, quantiles, KDE and descriptive statistics.
-
-## Still planned
-
-True dual Y-axes within **one** plot, fine-grained significance-letter placement, arbitrary mathematical expression layout, vector arrows, constrained custom legends, shared-axis figure panels, and publication typography presets are **not implemented in this increment**. Complex example figures may require these next. We will add them to the core through reusable axis/annotation contracts, not special-case implementations.
+Plot `fittedLine` as a line layer alongside the original points. Add the formatted equation and fit statistic as an annotation. [Annotations and legends](scientific-annotations.md)

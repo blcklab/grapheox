@@ -1,6 +1,6 @@
 # Chart catalog
 
-There are **39 native mark families** in the 0.2.0 release. Several styles, such as histogram and regression, can be assembled from existing marks and scientific helpers instead of introducing duplicate chart engines.
+Grapheox has 39 built-in chart types. You can also combine layers and statistical helpers to draw histograms, fitted curves, and uncertainty bands.
 
 ## Everyday and business charts
 
@@ -53,7 +53,7 @@ There are **39 native mark families** in the 0.2.0 release. Several styles, such
 | `sankey` | Directed, acyclic flows |
 | `timeline` | Task/event intervals (numeric coordinates) |
 
-## Example: donut chart
+## Draw a donut chart
 
 ```ts
 createChart('#chart', {
@@ -67,7 +67,7 @@ createChart('#chart', {
 });
 ```
 
-## Example: grouped bar
+## Draw grouped bars
 
 ```ts
 createChart('#chart', {
@@ -79,4 +79,4 @@ createChart('#chart', {
 });
 ```
 
-Charts share one rendering and event system. Some chart families have specialized data requirements and don't support Cartesian zoom or arbitrary mark combinations. See [Current limitations](limitations.md).
+To mix different types in one plot, give each compatible mark its own layer. [Layering charts](plugins.md#combine-chart-layers)

@@ -1,39 +1,47 @@
 # Scientific and financial charts
 
-Grapheox includes scientific, statistical and financial plots. Where correctness matters, use explicit fields and scales rather than relying on inferred semantics.
+## Show measurements and uncertainty
 
-## Scientific plots
-
-Use `errorbar` for known interval endpoints, `band` for a shaded lower/upper bound, and `boxplot` or `violin` for distributions. Density, empirical CDF, normal Q-Q, beeswarm, and ridgeline charts are also built in.
+Use `errorbar` for explicit intervals, `band` for shaded bounds, and `boxplot` or `violin` for distributions.
 
 ```ts
+import { createChart } from '@blcklab/grapheox';
+
 const chart = createChart('#uncertainty', {
-  type: 'errorbar', x: 'group', y: 'mean', low: 'low', high: 'high',
   data: [
     { group: 'Control', mean: 8.3, low: 7.9, high: 8.8 },
     { group: 'Treatment', mean: 11.1, low: 10.6, high: 11.7 },
+  ],
+  layers: [
+    { id: 'intervals', type: 'errorbar', x: 'group', y: 'mean', low: 'low', high: 'high' },
   ],
   theme: 'scientific',
 });
 ```
 
-Grapheox doesn't infer whether bounds represent confidence intervals, standard errors or measurement limits. Your application must label them correctly.
+Label what the bounds represent, such as a confidence interval or a measurement range. To compare several experiments in one exported SVG, use the figure composer. [Scientific publication figures](scientific-figures.md)
 
-## Statistical helpers
+## Calculate statistics
 
-`@blcklab/grapheox/scientific` provides regression, histograms, box statistics and descriptive statistics; `@blcklab/grapheox/statistics` provides kernel density estimates, ECDF and Q-Q helpers. Conventions include sample variance with Bessel's correction and type-7 quantiles. Check data assumptions before interpreting results.
+`@blcklab/grapheox/scientific` includes regression, histogram, and descriptive statistics helpers. It uses sample variance and type-7 quantiles. `@blcklab/grapheox/statistics` includes kernel density, ECDF, and normal Q-Q helpers.
 
-## Financial plots
+## Chart prices and volume
 
-`candlestick`, `ohlc` and `volume` accept ordered financial records. A price-and-volume view can use aligned panels with separate vertical scales. `@blcklab/grapheox/finance` provides `aggregateOHLC()`.
+Use `candlestick` or `ohlc` for open, high, low, and close prices. Use `volume` for traded volume. To build bars from ticks, pass timestamp-ordered ticks and a bucket size in milliseconds to `aggregateOHLC()` from `@blcklab/grapheox/finance`.
 
 ```ts
+import { createChart } from '@blcklab/grapheox';
+
 const chart = createChart('#market', {
   type: 'candlestick',
-  x: 'time', open: 'open', high: 'high', low: 'low', close: 'close',
-  data: [{ time: 'Mon', open: 20, high: 24, low: 18, close: 23 }],
-  theme: 'dark',
+  x: 'day',
+  open: 'open',
+  high: 'high',
+  low: 'low',
+  close: 'close',
+  data: [
+    { day: 'Mon', open: 20, high: 24, low: 18, close: 23 },
+    { day: 'Tue', open: 23, high: 26, low: 21, close: 25 },
+  ],
 });
 ```
-
-Grapheox is a charting engine, not a market feed or trading service. Your application provides market data and must verify its validity.

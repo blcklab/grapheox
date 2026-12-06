@@ -1,34 +1,25 @@
 # Renderers and themes
 
-Grapheox uses a DOM-independent scene model rendered by SVG or Canvas 2D. Most apps should start with `renderer: 'auto'`.
+## Choose a renderer
 
-```ts
-createChart('#chart', {
-  type: 'scatter', x: 'x', y: 'y', data: measurements,
-  renderer: 'auto', theme: 'auto',
-});
-```
+| Option | When to use it |
+| --- | --- |
+| `'svg'` | Vector graphics and chart elements you can inspect in the browser |
+| `'canvas'` | Dense scatter plots, large heatmaps, or frequent redraws |
+| `'auto'` | Choose based on the first chart scene and keep that renderer for the life of the chart |
 
-## Choosing a renderer
+Set `renderer` when you call `createChart()`. Both renderers use the same chart spec.
 
-- **SVG:** crisp vector output, easy-to-inspect elements, and small-to-medium charts.
-- **Canvas:** better suited to dense marks, large scatter series and heatmaps.
-- **Auto:** selects a backend based on the initial chart scene; selection stays fixed for that instance.
+## Set a theme
 
-The same chart specification drives both backends, but browser FPS is hardware- and data-dependent. If your data shape changes dramatically, create a new chart instance to reconsider automatic backend choice.
-
-## Themes
-
-Choose `light`, `dark`, `scientific`, `minimal`, or `auto`. `auto` follows browser color scheme. The theme system also supports custom tokens and scoped registration through the engine API.
+Choose `light`, `dark`, `scientific`, `minimal`, or `auto`. The `auto` theme follows the browser's color scheme. You can also register custom themes on the engine.
 
 ```ts
 chart.setTheme('scientific');
 ```
 
-## Responsiveness and animation
+## Resize and animate
 
-Grapheox can respond to container sizing and limit crowded axis labels. Motion supports interruptible updates and respects reduced-motion settings. Graph-specific interactions (zoom, pan) apply only to compatible axes.
+Grapheox can observe container size changes. Call `chart.resize()` when your app manages the size directly. The chart limits crowded axis labels and respects the browser's reduced-motion preference.
 
-## Performance tips
-
-Prefer Canvas for dense charts, cap streaming retention with `maxPoints`, keep transformations pure, and measure in the browsers you support. The repository includes Node benchmarks, but those are **not** browser FPS guarantees.
+For a live chart, set a limit on the number of retained points and measure redraw performance with your real data. [Updating charts and live data](dynamic.md)

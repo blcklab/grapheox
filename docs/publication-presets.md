@@ -1,79 +1,53 @@
-# Scientific publication presets
+# Publication presets
 
-Grapheox can combine multiple charts into one SVG figure. Use a **publication preset** to start with readable text, consistent figure dimensions, a print-friendly palette, and a uniform background. The data and calculated scales are not changed by the preset.
+Apply a preset to a multi-panel SVG for consistent type sizes, colors, and panel dimensions.
 
-These features are included in Grapheox **0.2.0 and newer**.
+| Preset | Best for | Default columns |
+| --- | --- | --- |
+| `journal-single` | Compact, single-column figures | 1 |
+| `journal-double` | Side-by-side panels | 2 |
+| `thesis` | Larger figures with serif text | 2 |
+| `presentation` | Larger titles and plot labels | 2 |
 
-## Choose a preset
+Pass `preset: 'journal-double'` in the options for `composeSvgFigure()`. You can override `panelWidth`, `panelHeight`, `columns`, and `gap`, or inspect the preset with `getPublicationPreset()`. [Multi-panel SVG example](scientific-figures.md#combine-charts-into-one-svg)
 
-| Preset | Layout intention | Default columns |
-|---|---|---|
-| `journal-single` | Compact single-column figures | 1 |
-| `journal-double` | Side-by-side research panels | 2 |
-| `thesis` | Larger serif-text figures | 2 |
-| `presentation` | Larger titles and plot text for presentations | 2 |
+Check your publisher's dimensions and font requirements. The SVG references fonts by family name. Check the output on the system where it will be printed or submitted.
 
-These are general-purpose starting points. **They do not certify compliance with any journal's physical dimensions, color rules, font requirements, or DPI standards.** Always consult the publication's author instructions.
+## Place labels automatically
 
-```ts
-import { composeSvgFigure, assertPublicationSvg } from '@blcklab/grapheox/figure';
-
-const svg = composeSvgFigure([
-  { panelLabel: 'A', title: 'Control', spec: controlSpec, data: controlData },
-  { panelLabel: 'B', title: 'Treatment', spec: treatmentSpec, data: treatmentData },
-], {
-  preset: 'journal-double',
-  title: 'Experiment comparison',
-  description: 'Synthetic data comparing treatment with control',
-  sharedDomains: { y: true },
-});
-
-const report = assertPublicationSvg(svg);
-console.log(report.width, report.height, report.panelCount);
-```
-
-Use `getPublicationPreset('journal-double')` to inspect design tokens. The token objects are immutable. `panelWidth`, `panelHeight`, `columns`, and `gap` override preset dimensions when supplied explicitly.
-
-SVG preserves vector geometry. Fonts are referenced by family name, **not embedded**, so validate the final typography on the journal's submission pipeline. Use external tools to rasterize at a requested physical print DPI if necessary; the figure API does not currently offer an all-panel 300-DPI PNG export.
-
-## Place annotations without collisions
-
-When figures are crowded, opt in to automatic positioning for text, equation, and significance annotations:
+Use `placement: 'auto'` on text, equation, and significance labels. Use `labelPlacement: 'auto'` on arrows and reference lines.
 
 ```ts
-annotations: [
+const annotations = [
   {
-    id: 'group-a', type: 'significance',
-    at: { space: 'data', x: 5, y: 12 }, text: 'ab', placement: 'auto',
+    id: 'group-a',
+    type: 'significance',
+    at: { space: 'data', x: 5, y: 12 },
+    text: 'ab',
+    placement: 'auto',
   },
   {
-    id: 'limit', type: 'reference-line', axis: 'y',
-    value: 10, text: 'Threshold', dashed: true, labelPlacement: 'auto',
+    id: 'limit',
+    type: 'reference-line',
+    axis: 'y',
+    value: 10,
+    text: 'Threshold',
+    labelPlacement: 'auto',
   },
-];
+] as const;
 ```
 
-`placement: 'auto'` looks for a readable, non-overlapping location among bounded candidates. Data-space annotations stay within the plotting rectangle; screen-space annotations use the SVG canvas bounds. It avoids other text and labels already compiled into the chart. This is a deterministic **best-effort** layout, not a global optimization. If labels outnumber the available space, manual placement is still necessary. Fixed positioning remains the default for backwards compatibility. Rotated text is not supported in automatic mode; specify manual positioning for angled labels.
+Automatic placement looks for an open position inside the plot for data labels or inside the chart for screen labels. Use fixed positions for rotated text and for labels that still overlap at the final figure size.
 
-## Validate generated SVG
+## Check the SVG
 
-`inspectPublicationSvg(svg)` returns a report containing dimensions, panel count, and potential issues; `assertPublicationSvg(svg)` throws when issues are found.
+`inspectPublicationSvg(svg)` reports dimensions, panel count, and issues such as duplicate IDs, invalid geometry, or a missing accessible description. `assertPublicationSvg(svg)` returns the same report and throws if the check finds issues. Use these helpers on SVG generated by Grapheox.
 
-The diagnostic checks root size, accessible figure description, closing tag, duplicate IDs, non-finite geometry and unexpected active or remote content. **It is not an SVG sanitizer and must not be used to make untrusted third-party SVG safe.** Only run it on figures generated by Grapheox.
+```ts
+import { assertPublicationSvg } from '@blcklab/grapheox/figure';
 
-```bash
-node examples/publication/presets.mjs
+const { width, height, panelCount } = assertPublicationSvg(svg);
+console.log({ width, height, panelCount });
 ```
 
-The example generates `.internal/scientific6/scientific6-figure.svg` from synthetic measurements.
-
-## Publication checklist
-
-1. Label measurements and units, and document error-bar definitions and statistical tests.
-2. Use consistent scales across directly comparable panels; never combine incomparable units under one scale.
-3. Inspect label collisions, clipping, plot order, and legends at the final printed size.
-4. Export SVG and check that fonts render consistently in the target environment.
-5. Rasterize externally at the publisher's specified dimensions/DPI if the journal does not accept SVG.
-6. Verify scientific calculations against independently known references, and preserve the original dataset.
-
-The visual examples are illustrative; Grapheox does not infer scientific significance or guarantee a figure meets specific journal standards.
+[Runnable preset and export example](../examples/publication/presets.mjs)

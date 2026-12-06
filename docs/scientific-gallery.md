@@ -1,39 +1,22 @@
-# Scientific & Publication Gallery
+# Run the chart gallery
 
-The browser gallery demonstrates Grapheox `0.2.0` scientific features without introducing another visualization engine. Build and launch using:
+From a Grapheox checkout, use Node.js 22 or newer and run these commands at the repository root.
 
 ```sh
 npm ci
-npm run check
+npm run build
 npm run demo
 ```
 
-Open `http://localhost:4173` and visit **Scientific & Publication Gallery** near the top. It includes:
+Open <http://localhost:4173>. The **Scientific & Publication Gallery** is at the top. The general chart showcase and live telemetry examples are below it.
 
-- **Faceted radial chart:** pore properties, depths, MP/NT treatments and explicit low/high intervals. Switch between independent and shared scales.
-- **Nutrient profiles:** grouped radial bars for soil/root/stem/leaf values.
-- **Dual axes:** removal (%) and capacity (mg/g) with separate Y axes, a threshold and an arrow.
-- **Fitted response:** a log-space power-law fit, a plotted prediction series, an equation and R² label.
-- **Multi-panel composer:** choose a publication preset, preview SVG, export SVG or browser-generated PNG. The two-panel comparison mode can share a Y domain because both panels use the same percentage unit.
+- Compare grouped measurements and uncertainty intervals in faceted radial bars.
+- See nutrient profiles as grouped radial bars and removal and uptake on separate Y-axes.
+- Plot a fitted power-law curve alongside the original measurements.
+- Preview a multi-panel figure, choose a preset, and download SVG or PNG.
 
-Change measurements, toggle annotations, and switch the mounted charts between SVG, Canvas and Auto. The `composeSvgFigure()` output is **static SVG**, not an interactive chart instance. This distinction matters when building applications.
+Use the **SVG**, **Canvas**, and **Auto** controls to compare the interactive charts. The multi-panel preview comes from a static SVG export. All examples use synthetic data.
 
-All displayed measurements are synthetic test values; they are not research findings. Independent radial scales require clear legends and should not be used to compare raw magnitudes between unlike properties. Power-law fitting assumes positive values and uses logarithmic-space OLS, not general nonlinear least squares. Significance letters in the demo are decorative and not calculated p-values.
+If the gallery is empty, run `npm run build`, restart `npm run demo`, and reload the page.
 
-To generate a standalone SVG from Node instead, run:
-
-```sh
-node examples/publication/presets.mjs
-```
-
-The browser demo source is in `examples/showcase/index.html` and `examples/showcase/scientific-gallery.js`. No runtime chart features were changed in this demo milestone. The gallery runs against the Grapheox 0.2.0 engine, while the npm package excludes demo assets.
-
-## Blank chart troubleshooting
-
-If the gallery panels appear blank, check the browser Network tab. The entry point at
-`http://localhost:4173/` must load `/examples/showcase/scientific-gallery.js`
-with HTTP **200**, and the built `/packages/grapheox/dist/` modules must also load.
-The demo's HTTP route test runs automatically with `npm run check` to guard this.
-A missing favicon or other asset should return HTTP **404**, not **500**.
-If you upgraded from the previous ZIP, restart `npm run demo` and hard-refresh
-the browser (`Ctrl+Shift+R` on Windows).
+To generate a sample SVG from Node.js, run `node examples/publication/presets.mjs` after building. [Publication presets](publication-presets.md)
